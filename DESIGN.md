@@ -15,7 +15,7 @@ Screens are always dark OLED panels with dot-matrix type in both finishes.
 
 All colors live in `src/styles/tokens.css`. Use the tokens, never raw hex values in components.
 
-- `--accent`: one signal color, picked with the accent knob (orange by default). Used for LEDs, focus rings and screen highlights.
+- `--accent`: one signal color, picked with the accent knob (orange by default). Used for LEDs, focus rings and screen highlights. Accent-colored text goes only on a dark `Screen`, where every accent passes 4.5:1. On the chassis it fails contrast (orange is about 2.3:1 on aluminum), so chassis text uses `--ink` or `--ink-soft`.
 - Keycap colors (`--key-*`): orange, blue, yellow, white, black. Only used on keys and small markers.
 
 ## Type

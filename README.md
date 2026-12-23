@@ -12,7 +12,18 @@ npm run dev      # http://localhost:4321
 npm run build    # type-checks, then builds to dist/
 ```
 
-Pushing to `master` deploys to GitHub Pages (`.github/workflows/deploy.yml`). The site also rebuilds every day, so new blog posts show up on the home page and on `/writing/`. Posts come from the blog's RSS feed at build time; each one links to the full post on the blog. In the repo settings, Pages must use **GitHub Actions** as its source.
+Pushing to `master` deploys to GitHub Pages (`.github/workflows/deploy.yml`). The site also rebuilds every day, so new blog posts show up on the home page and on `/writing/`. Posts come from the blog's RSS feed at build time; each one links to the full post on the blog.
+
+## Set up GitHub Pages
+
+Do this once. Until then, Pages keeps serving the files in `master` as they are, which won't work for an Astro site.
+
+1. In this repo on GitHub, open **Settings → Pages**.
+2. Under **Build and deployment → Source**, pick **GitHub Actions**.
+3. Merge to `master`, or run the **Deploy** workflow from the **Actions** tab. The `build` job runs `npm ci` and `npm run build`; `deploy` publishes `dist/`.
+4. Open https://mitesh1612.github.io/ once the run is green.
+
+The blog is its own repo with its own Pages setup, so `/blog/` keeps working. To rebuild by hand after a new post, run the **Deploy** workflow.
 
 ## Add things
 

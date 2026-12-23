@@ -17,7 +17,7 @@ const [projects, games, books, posts] = await Promise.all([
   getBooks(),
   getLatestPosts(3),
 ]);
-const [leadProject, ...otherProjects] = projects;
+const latestProject = projects[0];
 const nowPlaying = games.find((game) => game.data.status === "playing");
 
 /**
@@ -38,7 +38,7 @@ const offTheClock = {
 };
 
 const statuses = [
-  leadProject && { label: "building", value: leadProject.data.title, href: `/work/${leadProject.id}/` },
+  latestProject && { label: "building", value: latestProject.data.title, href: `/work/${latestProject.id}/` },
   posts[0] && { label: "writing", value: posts[0].title, href: posts[0].url },
   nowPlaying && { label: "playing", value: nowPlaying.data.title, href: "/games/" },
 ].filter((status) => Boolean(status)) as { label: string; value: string; href?: string }[];
@@ -49,12 +49,9 @@ const statuses = [
 
   <Unit id="work" model="WK–02" title="latest work">
     <div class="work">
-      {leadProject && <ProjectModule project={leadProject} size="large" />}
-      <div class="work__rest">
-        {otherProjects.map((project) => <ProjectModule project={project} />)}
-        <Key href="/work/" color="yellow">all work</Key>
-      </div>
+      {projects.map((project) => <ProjectModule project={project} />)}
     </div>
+    <Key href="/work/" color="yellow" class="work__all">all work</Key>
   </Unit>
 
   <Unit id="writing" model="TX–03" title="writing">
@@ -82,22 +79,15 @@ const statuses = [
 </Base>
 
 <style>
+  /* The three newest projects side by side, as equal modules. */
   .work {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
     gap: var(--space-5);
   }
 
-  .work__rest {
-    display: grid;
-    gap: var(--space-5);
-    align-content: start;
-    justify-items: start;
-  }
-
-  .work__rest > :global(.module) {
-    justify-self: stretch;
+  .work + :global(.work__all) {
+    margin-top: var(--space-6);
   }
 
   /* Two slots side by side, split by a groove like two bays on one panel. */
@@ -128,7 +118,6 @@ const statuses = [
   }
 
   @media (max-width: 52rem) {
-    .work,
     .off {
       grid-template-columns: 1fr;
     }

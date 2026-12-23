@@ -6,7 +6,7 @@ org: Microsoft
 started: "2026-11"
 ended: "2026-12"
 stack: [Playwright, Browser state]
-color: white
+color: black
 ---
 
 ## The problem

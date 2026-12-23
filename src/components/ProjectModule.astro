@@ -44,8 +44,8 @@ const { title, model, summary, stats, stack, color } = project.data;
 <style>
   .module {
     position: relative;
-    display: grid;
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-5) var(--space-5) var(--space-4);
     border-radius: 14px;
@@ -114,6 +114,8 @@ const { title, model, summary, stats, stack, color } = project.data;
     font-size: var(--text-xs);
     text-transform: lowercase;
   }
+
+  .module__title {
     font-size: var(--text-lg);
     font-weight: 700;
   }

@@ -1,0 +1,68 @@
+---
+/**
+ * One spot on a Shelf. The default slot stands on the ledge; the "caption"
+ * slot is printed under it. Use inside Shelf only.
+ */
+type Props = {
+  /** Value the shelf's knob matches. Omit to keep the item visible for every filter. */
+  filter?: string;
+  /** Ornament with no content, such as a bookend. Hidden from screen readers. */
+  decorative?: boolean;
+};
+
+const { filter, decorative = false } = Astro.props;
+---
+
+<li class="slot" data-filter={filter} aria-hidden={decorative ? "true" : undefined}>
+  <div class="slot__object">
+    <slot />
+  </div>
+  <div class="slot__caption">
+    <slot name="caption" />
+  </div>
+</li>
+
+<style>
+  .slot {
+    position: relative;
+    display: grid;
+  }
+
+  /* Lift the hovered item so its disc or book clears the neighbours. */
+  .slot:hover {
+    z-index: 1;
+  }
+
+  .slot[hidden] {
+    display: none;
+  }
+
+  .slot__object {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  /*
+   * Fixed height, so objects in a row all stand on the same ledge.
+   * Zero width plus min-width keeps the caption as wide as the object.
+   */
+  .slot__caption {
+    position: relative;
+    width: 0;
+    min-width: 100%;
+    height: calc(var(--ledge) + var(--caption-height));
+    padding-top: var(--ledge);
+  }
+
+  .slot__caption::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100vw;
+    right: -100vw;
+    height: var(--ledge);
+    background: linear-gradient(var(--chassis-hi) 0 1px, var(--chassis-lo) 1px 70%, var(--chassis-groove));
+    box-shadow: 0 6px 8px -5px rgb(0 0 0 / 0.4);
+  }
+</style>

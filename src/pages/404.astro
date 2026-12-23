@@ -1,0 +1,31 @@
+---
+import Base from "@/layouts/Base.astro";
+import Unit from "@/components/Unit.astro";
+import Screen from "@/components/Screen.astro";
+import Key from "@/components/Key.astro";
+---
+
+<Base title="Not found">
+  <Unit model="ER–404" title="Page not found" level={1}>
+    <Screen label="display">
+      <p class="error">no signal</p>
+      <p>Nothing is plugged in at this address.</p>
+    </Screen>
+    <div class="keys">
+      <Key href="/" color="orange" glyph="←" size="lg">go home</Key>
+    </div>
+  </Unit>
+</Base>
+
+<style>
+  .error {
+    font-size: var(--text-display);
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .keys {
+    margin-top: var(--space-6);
+  }
+</style>

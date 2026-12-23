@@ -1,0 +1,208 @@
+---
+/**
+ * A rotary selector built on native radio inputs, so arrow keys and
+ * screen readers work as usual. Emits a bubbling "knob-change" event
+ * with `detail.value` when the selection changes.
+ */
+type Option = { value: string; label: string };
+
+type Props = {
+  /** Radio group name; must be unique on the page. */
+  name: string;
+  /** Accessible group label, printed under the knob. */
+  label: string;
+  options: Option[];
+  value?: string;
+};
+
+const { name, label, options, value = options[0]?.value } = Astro.props;
+const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
+---
+
+<rotary-knob>
+  <fieldset class="knob" style={{ "--count": options.length, "--selected": selectedIndex }}>
+    <legend class="silk knob__legend">{label}</legend>
+    <div class="knob__face">
+      {
+        options.map((option, index) => (
+          <label class="knob__option" style={{ "--i": index }}>
+            <input
+              class="visually-hidden"
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={index === selectedIndex}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))
+      }
+      <span class="knob__dial" aria-hidden="true"></span>
+    </div>
+  </fieldset>
+</rotary-knob>
+
+<script>
+  import { play } from "@/scripts/sound";
+
+  class RotaryKnob extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener("change", this.onChange);
+      this.querySelector(".knob__dial")?.addEventListener("click", this.onDialClick);
+    }
+
+    disconnectedCallback() {
+      this.removeEventListener("change", this.onChange);
+      this.querySelector(".knob__dial")?.removeEventListener("click", this.onDialClick);
+    }
+
+    /** Clicking the dial turns it one step, wrapping back to the start. Keyboard users use the arrow keys. */
+    private onDialClick = () => {
+      const radios = [...this.querySelectorAll<HTMLInputElement>("input[type=radio]")];
+      const current = radios.findIndex((radio) => radio.checked);
+      radios[(current + 1) % radios.length]?.click();
+    };
+
+    private onChange = (event: Event) => {
+      const input = event.target as HTMLInputElement;
+      this.showSelected(input);
+      play("detent");
+      const label = input.nextElementSibling?.textContent ?? input.value;
+      this.dispatchEvent(new CustomEvent("knob-change", { bubbles: true, detail: { value: input.value, label } }));
+    };
+
+    /** Select a value from code, without sound or a change event. */
+    select(value: string) {
+      const input = this.querySelector<HTMLInputElement>(`input[value="${CSS.escape(value)}"]`);
+      if (!input) return;
+      input.checked = true;
+      this.showSelected(input);
+    }
+
+    private showSelected(input: HTMLInputElement) {
+      const radios = [...this.querySelectorAll<HTMLInputElement>("input[type=radio]")];
+      this.querySelector<HTMLElement>(".knob")?.style.setProperty("--selected", String(radios.indexOf(input)));
+    }
+  }
+
+  customElements.define("rotary-knob", RotaryKnob);
+
+  declare global {
+    interface HTMLElementTagNameMap {
+      "rotary-knob": RotaryKnob;
+    }
+  }
+</script>
+
+<style>
+  .knob {
+    --size: 3.75rem;
+    --radius: 4.4rem;
+    --sweep: 240deg;
+    --step: calc(var(--sweep) / max(var(--count) - 1, 1));
+
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+  }
+
+  .knob__legend {
+    /* Legends ignore grid placement; float it under the knob visually. */
+    float: left;
+    order: 2;
+    grid-row: 2;
+  }
+
+  .knob__face {
+    position: relative;
+    width: calc(var(--radius) * 2 + 3.5rem);
+    height: calc(var(--radius) * 1.7 + 1.5rem);
+    display: grid;
+    place-items: center;
+  }
+
+  .knob__option {
+    --angle: calc(var(--sweep) / -2 + var(--i) * var(--step));
+    position: absolute;
+    top: calc(50% + 0.4rem);
+    left: 50%;
+    translate: -50% -50%;
+    transform: rotate(var(--angle)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--angle) * -1));
+    font-size: var(--text-xs);
+    font-stretch: var(--stretch-wide);
+    font-weight: 600;
+    text-transform: lowercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .knob__option:has(:checked) {
+    color: var(--ink);
+  }
+
+  .knob__option:has(:checked)::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -7px;
+    width: 4px;
+    height: 4px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .knob__dial {
+    position: relative;
+    top: 0.4rem;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 35%, var(--chassis-hi), var(--chassis) 60%, var(--chassis-lo)),
+      var(--chassis);
+    box-shadow:
+      0 0 0 3px var(--chassis-lo),
+      0 0 0 4px var(--chassis-hi),
+      0 8px 14px -4px rgb(0 0 0 / 0.45);
+    rotate: calc(var(--sweep) / -2 + var(--selected) * var(--step));
+    transition: rotate 220ms var(--ease-out);
+    cursor: pointer;
+  }
+
+  .knob__dial:active {
+    scale: 0.97;
+  }
+
+  /* Knurled edge */
+  .knob__dial::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgb(0 0 0 / 0.18) 0 4deg, transparent 4deg 10deg);
+    mask: radial-gradient(circle, transparent 62%, #000 64%);
+  }
+
+  /* Pointer line */
+  .knob__dial::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    width: 3px;
+    height: 32%;
+    translate: -50% 0;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  .knob:has(input:focus-visible) .knob__dial {
+    outline: 2px solid var(--ink);
+    outline-offset: 6px;
+  }
+</style>

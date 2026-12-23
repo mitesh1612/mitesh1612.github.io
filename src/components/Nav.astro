@@ -1,0 +1,76 @@
+---
+import { navItems, site } from "@/data/site";
+import Key from "./Key.astro";
+
+const path = Astro.url.pathname;
+/** "/" would match every page, so home only counts as current on the home page itself. */
+const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+---
+
+<nav class="nav" aria-label="Main">
+  <a class="nav__home" href="/">
+    <span class="nav__model">MS–01</span>
+    <span class="nav__name">{site.name.toLowerCase()}</span>
+  </a>
+  <ul class="nav__keys">
+    {
+      navItems.map((item) => (
+        <li>
+          <Key
+            href={item.href}
+            color={item.color}
+            led
+            aria-current={isCurrent(item.href) ? "page" : undefined}
+          >
+            {item.label}
+          </Key>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .nav__home {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    text-decoration: none;
+  }
+
+  .nav__model {
+    font-family: var(--font-dot);
+    font-weight: 800;
+    font-size: var(--text-lg);
+  }
+
+  .nav__name {
+    font-size: var(--text-sm);
+    font-stretch: var(--stretch-wide);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .nav__keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0 0 var(--space-2);
+    list-style: none;
+  }
+
+  @media (max-width: 30rem) {
+    .nav__keys :global(.key) {
+      min-width: 4.75rem;
+    }
+  }
+</style>

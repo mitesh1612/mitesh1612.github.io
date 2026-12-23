@@ -1,0 +1,84 @@
+---
+import Base from "@/layouts/Base.astro";
+import Unit from "@/components/Unit.astro";
+import ProjectModule from "@/components/ProjectModule.astro";
+import { getProjectGroups } from "@/lib/content";
+
+const { job, side } = await getProjectGroups();
+
+/** Side projects appear once the first one is added. */
+const groups = [
+  { id: "at-work", title: "at work", note: "Built as part of my job.", projects: job },
+  { id: "side-projects", title: "side projects", note: "Built on my own time.", projects: side },
+].filter((group) => group.projects.length > 0);
+---
+
+<Base title="Work" description="Things Mitesh Shah has designed and built, at work and on his own.">
+  <Unit model="WK–02" title="Work" level={1}>
+    <p class="intro">
+      Things I've designed, built and shipped: some new products, some big improvements to systems that
+      already existed.
+    </p>
+    {
+      groups.map((group) => (
+        <section class="group" aria-labelledby={group.id}>
+          <header class="group__head">
+            <h2 id={group.id} class="group__title">{group.title}</h2>
+            <p class="group__note">{group.note}</p>
+          </header>
+          <div class="modules">
+            {group.projects.map((project, index) => (
+              <ProjectModule project={project} size={index === 0 ? "large" : "compact"} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </Unit>
+</Base>
+
+<style>
+  .intro {
+    max-width: 60ch;
+    margin-bottom: var(--space-6);
+    font-size: var(--text-lg);
+  }
+
+  .group + .group {
+    margin-top: var(--space-7);
+  }
+
+  /* A silkscreened divider, like the labelled sections of a front panel. */
+  .group__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--chassis-groove);
+  }
+
+  .group__title {
+    font-size: var(--text-sm);
+    font-stretch: var(--stretch-wide);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: lowercase;
+  }
+
+  .group__note {
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+
+  .modules {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: var(--space-5);
+  }
+
+  .modules > :global(.module--large) {
+    grid-column: 1 / -1;
+  }
+</style>

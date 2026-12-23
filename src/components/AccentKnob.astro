@@ -1,0 +1,27 @@
+---
+/** Accent color knob. The choice is stored and applied site-wide. */
+import Knob from "./Knob.astro";
+import type { Accent } from "@/scripts/preferences";
+
+const labels: Record<Accent, string> = { orange: "orange", blue: "blue", green: "green", yellow: "yellow" };
+const options = Object.entries(labels).map(([value, label]) => ({ value, label }));
+---
+
+<div class="accent-knob">
+  <Knob name="accent" label="color" options={options} />
+</div>
+
+<script>
+  import { getAccent, isAccent, setAccent } from "@/scripts/preferences";
+
+  customElements.whenDefined("rotary-knob").then(() => {
+    for (const wrapper of document.querySelectorAll<HTMLElement>(".accent-knob")) {
+      wrapper.querySelector("rotary-knob")?.select(getAccent());
+
+      wrapper.addEventListener("knob-change", (event) => {
+        const value = (event as CustomEvent<{ value: string }>).detail.value;
+        if (isAccent(value)) setAccent(value);
+      });
+    }
+  });
+</script>

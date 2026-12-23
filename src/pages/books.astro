@@ -1,0 +1,23 @@
+---
+import Base from "@/layouts/Base.astro";
+import Unit from "@/components/Unit.astro";
+import BookShelf from "@/components/BookShelf.astro";
+import { getBooks } from "@/lib/content";
+
+const books = await getBooks();
+---
+
+<Base title="Bookshelf" description="Books Mitesh Shah is reading, has read, and wants to read next.">
+  <Unit model="BK–05" title="Bookshelf" level={1}>
+    <p class="intro">What I'm reading, what I finished, and what's next. Turn the knob to sort the shelf.</p>
+    <BookShelf books={books} filterable />
+  </Unit>
+</Base>
+
+<style>
+  .intro {
+    max-width: 60ch;
+    margin-bottom: var(--space-6);
+    font-size: var(--text-lg);
+  }
+</style>

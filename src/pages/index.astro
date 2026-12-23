@@ -1,0 +1,131 @@
+---
+import Base from "@/layouts/Base.astro";
+import Unit from "@/components/Unit.astro";
+import Key from "@/components/Key.astro";
+import ProfileUnit from "@/components/ProfileUnit.astro";
+import ProjectModule from "@/components/ProjectModule.astro";
+import TapeDeck from "@/components/TapeDeck.astro";
+import GameShelf from "@/components/GameShelf.astro";
+import BookShelf from "@/components/BookShelf.astro";
+import Sequencer from "@/components/Sequencer.astro";
+import { getBooks, getGames, getLatestProjects } from "@/lib/content";
+import { getLatestPosts } from "@/lib/blog-feed";
+
+const [projects, games, books, posts] = await Promise.all([
+  getLatestProjects(3),
+  getGames(),
+  getBooks(),
+  getLatestPosts(3),
+]);
+const latestProject = projects[0];
+const nowPlaying = games.find((game) => game.data.status === "playing");
+
+/**
+ * Off the clock shows only what's current; the full collections live on
+ * /games and /books. With nothing current, it falls back to the latest few.
+ */
+const playing = games.filter((game) => game.data.status === "playing");
+const reading = books.filter((book) => book.data.status === "reading");
+const offTheClock = {
+  games:
+    playing.length > 0
+      ? { title: "now playing", items: playing }
+      : { title: "last played", items: games.filter((game) => game.data.status !== "backlog").slice(0, 2) },
+  books:
+    reading.length > 0
+      ? { title: "now reading", items: reading }
+      : { title: "last read", items: books.filter((book) => book.data.status === "finished").slice(0, 3) },
+};
+
+const statuses = [
+  latestProject && { label: "building", value: latestProject.data.title, href: `/work/${latestProject.id}/` },
+  posts[0] && { label: "writing", value: posts[0].title, href: posts[0].url },
+  nowPlaying && { label: "playing", value: nowPlaying.data.title, href: "/games/" },
+].filter((status) => Boolean(status)) as { label: string; value: string; href?: string }[];
+---
+
+<Base>
+  <ProfileUnit statuses={statuses} />
+
+  <Unit id="work" model="WK–02" title="latest work">
+    <div class="work">
+      {projects.map((project) => <ProjectModule project={project} />)}
+    </div>
+    <Key href="/work/" color="yellow" class="work__all">all work</Key>
+  </Unit>
+
+  <Unit id="writing" model="TX–03" title="writing">
+    <TapeDeck posts={posts} />
+  </Unit>
+
+  <Unit id="off-the-clock" model="OC–04" title="off the clock">
+    <div class="off">
+      <section class="off__slot off__slot--games" aria-labelledby="off-games">
+        <h3 id="off-games" class="silk off__title">{offTheClock.games.title}</h3>
+        <GameShelf games={offTheClock.games.items} stickers={false} />
+        <Key href="/games/" color="blue" glyph="→">open the game case</Key>
+      </section>
+      <section class="off__slot" aria-labelledby="off-books">
+        <h3 id="off-books" class="silk off__title">{offTheClock.books.title}</h3>
+        <BookShelf books={offTheClock.books.items} />
+        <Key href="/books/" color="yellow" glyph="→">browse the bookshelf</Key>
+      </section>
+    </div>
+  </Unit>
+
+  <Unit id="experience" model="SQ–05" title="experience">
+    <Sequencer />
+  </Unit>
+</Base>
+
+<style>
+  /* The three newest projects side by side, as equal modules. */
+  .work {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-5);
+  }
+
+  .work + :global(.work__all) {
+    margin-top: var(--space-6);
+  }
+
+  /* Two slots side by side, split by a groove like two bays on one panel. */
+  .off {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-6) var(--space-7);
+  }
+
+  .off__slot {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-5);
+  }
+
+  .off__slot > :global(.shelf) {
+    justify-self: stretch;
+  }
+
+  .off__slot--games {
+    padding-right: var(--space-7);
+    border-right: 1px solid var(--chassis-groove);
+  }
+
+  .off__title {
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 52rem) {
+    .off {
+      grid-template-columns: 1fr;
+    }
+
+    .off__slot--games {
+      padding: 0 0 var(--space-6);
+      border-right: 0;
+      border-bottom: 1px solid var(--chassis-groove);
+    }
+  }
+</style>

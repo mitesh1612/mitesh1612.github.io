@@ -1,0 +1,68 @@
+---
+import { render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import Unit from "@/components/Unit.astro";
+import GameShelf from "@/components/GameShelf.astro";
+import { platforms } from "@/data/platforms";
+import { getGames } from "@/lib/content";
+
+const games = await getGames();
+const notes = await Promise.all(
+  games.filter((game) => game.body?.trim()).map(async (game) => ({ game, Content: (await render(game)).Content })),
+);
+---
+
+<Base title="Game case" description="Games Mitesh Shah is playing and has played.">
+  <Unit model="GC–04" title="Game case" level={1}>
+    <p class="intro">What I'm playing, what I finished, and what's waiting. Turn the knob to pick a platform.</p>
+    <GameShelf games={games} filterable />
+
+    {
+      notes.length > 0 && (
+        <section class="notes" aria-labelledby="notes-title">
+          <h2 id="notes-title" class="silk">liner notes</h2>
+          <dl>
+            {notes.map(({ game, Content }) => (
+              <div class="note">
+                <dt>
+                  {game.data.title} <span class="silk">{platforms[game.data.platform].label}</span>
+                </dt>
+                <dd>
+                  <Content />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )
+    }
+  </Unit>
+</Base>
+
+<style>
+  .intro {
+    max-width: 60ch;
+    margin-bottom: var(--space-6);
+    font-size: var(--text-lg);
+  }
+
+  .notes {
+    margin-top: var(--space-7);
+    max-width: 68ch;
+  }
+
+  .notes dl {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-3) 0 0;
+  }
+
+  .note dt {
+    font-weight: 700;
+  }
+
+  .note dd {
+    margin: var(--space-1) 0 0;
+    color: var(--ink-soft);
+  }
+</style>

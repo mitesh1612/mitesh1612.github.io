@@ -1,0 +1,50 @@
+---
+/** An inset dark display for short text. Long-form content belongs on the chassis. */
+type Props = {
+  /** Silkscreen label printed above the bezel. */
+  label?: string;
+  class?: string;
+};
+
+const { label, class: className } = Astro.props;
+---
+
+<figure class:list={["screen", className]}>
+  {label && <figcaption class="silk">{label}</figcaption>}
+  <div class="screen__glass">
+    <slot />
+  </div>
+</figure>
+
+<style>
+  .screen {
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .screen__glass {
+    position: relative;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-screen);
+    background: var(--screen-bg);
+    color: var(--screen-ink);
+    font-family: var(--font-dot);
+    font-weight: 600;
+    box-shadow:
+      0 0 0 5px var(--chassis-lo),
+      0 0 0 6px var(--chassis-hi),
+      inset 0 3px 10px rgb(0 0 0 / 0.8);
+    overflow: hidden;
+  }
+
+  /* Faint pixel grid so the glass reads as a display, not a black box. */
+  .screen__glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgb(255 255 255 / 0.05) 0.6px, transparent 0.8px);
+    background-size: 3px 3px;
+  }
+</style>

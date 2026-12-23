@@ -1,0 +1,75 @@
+---
+/** GC–04 shelf: game cases standing on ledges, with an optional platform knob. */
+import type { CollectionEntry } from "astro:content";
+import { platforms, type PlatformId } from "@/data/platforms";
+import GameCase from "./GameCase.astro";
+import Shelf from "./Shelf.astro";
+import ShelfSlot from "./ShelfSlot.astro";
+
+type Props = {
+  games: CollectionEntry<"games">[];
+  /** Show the platform knob. Off for short shelves like the home page. */
+  filterable?: boolean;
+  /** Show "now playing" stickers on the cases. */
+  stickers?: boolean;
+};
+
+const { games, filterable = false, stickers = true } = Astro.props;
+
+const filter = filterable
+  ? {
+      name: "platform",
+      label: "platform",
+      options: [
+        { value: "all", label: "all" },
+        ...(Object.keys(platforms) as PlatformId[]).map((id) => ({ value: id, label: platforms[id].label })),
+      ],
+    }
+  : undefined;
+
+const playing = games.filter((game) => game.data.status === "playing").length;
+const completed = games.filter((game) => game.data.status === "completed").length;
+---
+
+<Shelf
+  noun={{ one: "game", many: "games" }}
+  total={games.length}
+  filter={filter}
+  summary={`${playing} playing · ${completed} completed`}
+  captionHeight="2.75rem"
+>
+  {
+    games.map((game) => {
+      const { title, platform, status } = game.data;
+      return (
+        <ShelfSlot filter={platform}>
+          <GameCase game={game} sticker={stickers} />
+          <Fragment slot="caption">
+            <p class="title" title={title}>
+              {title}
+            </p>
+            <p class="silk status">
+              {platforms[platform].label} · {status}
+            </p>
+          </Fragment>
+        </ShelfSlot>
+      );
+    })
+  }
+</Shelf>
+
+<style>
+  .title,
+  .status {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .title {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+</style>

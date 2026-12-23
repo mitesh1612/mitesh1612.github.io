@@ -1,0 +1,115 @@
+---
+/**
+ * A book standing spine-out. Thickness follows the page count; cloth and
+ * height come from the title when not set, so the shelf looks hand-sorted
+ * but stays the same between builds.
+ */
+import type { CollectionEntry } from "astro:content";
+import { bookStatusLabels, cloths, clothIds, hashString } from "@/data/books";
+
+type Props = {
+  book: CollectionEntry<"books">;
+};
+
+const { book } = Astro.props;
+const { title, author, status, cloth, pages } = book.data;
+
+const hash = hashString(title);
+const { cloth: clothColor, ink } = cloths[cloth ?? clothIds[hash % clothIds.length]];
+const heights = [0.88, 0.94, 1, 0.91, 0.97];
+/* Thick enough for the page count, and for the title to fit in a few columns. */
+const titleColumns = Math.ceil((title.length * 6.6) / 130);
+const thickness = Math.min(60, Math.max(30, 20 + pages * 0.04, titleColumns * 11.6 + 10));
+
+const style = {
+  "--cloth": clothColor,
+  "--spine-ink": ink,
+  "--thickness": `${Math.round(thickness)}px`,
+  "--tall": heights[hash % heights.length],
+};
+---
+
+<div class="book" data-status={status} style={style}>
+  <span class="book__title">{title}</span>
+  <span class="visually-hidden">, by</span>
+  <span class="book__author">{author}</span>
+  <span class="visually-hidden">, {bookStatusLabels[status]}</span>
+</div>
+
+<style>
+  .book {
+    position: relative;
+    width: var(--thickness);
+    height: calc(var(--tall) * 15rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-4) 3px var(--space-3);
+    border-radius: 3px 3px 2px 2px;
+    color: var(--spine-ink);
+    background:
+      /* Foil rules near the head and tail */
+      linear-gradient(currentColor, currentColor) center 7px / 70% 1px no-repeat,
+      linear-gradient(currentColor, currentColor) center calc(100% - 7px) / 70% 1px no-repeat,
+      /* Rounded spine: darker at both edges */
+      linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 22%, rgb(255 255 255 / 0.1) 45%, transparent 70%, rgb(0 0 0 / 0.3)),
+      var(--cloth);
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.25);
+    transition: translate 200ms var(--ease-out);
+  }
+
+  .book__title,
+  .book__author {
+    max-width: 100%;
+    writing-mode: vertical-rl;
+    overflow: hidden;
+    line-height: 1.05;
+  }
+
+  /* Wraps into extra columns on thick spines; overflow is cut at the spine edge. */
+  .book__title {
+    flex: 1;
+    min-height: 0;
+    font-size: 0.6875rem;
+    font-stretch: var(--stretch-narrow);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .book__author {
+    max-height: 48%;
+    font-size: 0.625rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 0.85;
+  }
+
+  /*
+   * The book I'm reading has a paper bookmark sticking out of the top,
+   * coming out of the pages, with a printed accent band.
+   */
+  .book[data-status="reading"]::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 22%;
+    width: 46%;
+    height: 18px;
+    border-radius: 1px 1px 0 0;
+    background:
+      linear-gradient(var(--accent), var(--accent)) 0 4px / 100% 3px no-repeat,
+      #f4f1e8;
+    box-shadow:
+      inset 0 0 0 0.5px rgb(0 0 0 / 0.18),
+      1px 0 1px rgb(0 0 0 / 0.12);
+  }
+
+  @media (hover: hover) {
+    .book:hover {
+      translate: 0 -8px;
+    }
+  }
+</style>

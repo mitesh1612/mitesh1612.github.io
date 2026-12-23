@@ -1,0 +1,213 @@
+---
+/**
+ * SQ–06: career as a step sequencer. Each row is a role, each column a year.
+ * Pressing a row shows that role on the screen.
+ */
+import { isActiveIn, roles, sequencerYears } from "@/data/experience";
+import Screen from "./Screen.astro";
+
+const yearLabel = (year: number) => `’${String(year).slice(2)}`;
+const period = (start: number, end?: number) => (end === undefined ? `${start} – now` : start === end ? `${start}` : `${start} – ${end}`);
+---
+
+<sequencer-grid class="sequencer">
+  <div class="sequencer__grid" style={{ "--steps": sequencerYears.length }}>
+    <div class="sequencer__years" aria-hidden="true">
+      <span></span>
+      {sequencerYears.map((year) => <span>{yearLabel(year)}</span>)}
+    </div>
+
+    {
+      roles.map((role, index) => (
+        <button
+          type="button"
+          class="sequencer__row"
+          aria-pressed={index === 0 ? "true" : "false"}
+          aria-controls={`role-${role.id}`}
+          data-role={role.id}
+          data-sound="key"
+        >
+          <span class="sequencer__team">{role.team}</span>
+          {sequencerYears.map((year) => (
+            <span class:list={["pad", { "pad--on": isActiveIn(role, year) }]} aria-hidden="true" />
+          ))}
+        </button>
+      ))
+    }
+  </div>
+
+  <Screen label="role" class="sequencer__screen">
+    {
+      roles.map((role, index) => (
+        <div id={`role-${role.id}`} class="role" data-active={index === 0 ? "" : undefined}>
+          <p class="role__title">{role.title}</p>
+          <p class="role__meta">
+            {role.company} · {role.team} · {role.place} · {period(role.start, role.end)}
+          </p>
+          <ul class="role__highlights">
+            {role.highlights.map((highlight) => <li>{highlight}</li>)}
+          </ul>
+        </div>
+      ))
+    }
+  </Screen>
+</sequencer-grid>
+
+<script>
+  class SequencerGrid extends HTMLElement {
+    connectedCallback() {
+      this.dataset.ready = "";
+      this.addEventListener("click", this.onClick);
+    }
+
+    disconnectedCallback() {
+      this.removeEventListener("click", this.onClick);
+    }
+
+    private onClick = (event: Event) => {
+      const row = (event.target as Element).closest<HTMLButtonElement>(".sequencer__row");
+      if (!row) return;
+
+      for (const other of this.querySelectorAll(".sequencer__row")) {
+        other.setAttribute("aria-pressed", String(other === row));
+      }
+      for (const panel of this.querySelectorAll<HTMLElement>(".role")) {
+        panel.toggleAttribute("data-active", panel.id === row.getAttribute("aria-controls"));
+      }
+    };
+  }
+
+  customElements.define("sequencer-grid", SequencerGrid);
+</script>
+
+<style>
+  .sequencer {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .sequencer__grid {
+    --pad: minmax(1.25rem, 2.5rem);
+    display: grid;
+    gap: var(--space-2);
+    overflow-x: auto;
+    padding: var(--space-2);
+  }
+
+  .sequencer__years,
+  .sequencer__row {
+    display: grid;
+    grid-template-columns: 7.5rem repeat(var(--steps), var(--pad));
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .sequencer__years {
+    font-family: var(--font-dot);
+    font-weight: 700;
+    font-size: var(--text-xs);
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  .sequencer__years span:last-child {
+    color: var(--ink);
+  }
+
+  .sequencer__row {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .sequencer__team {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .sequencer__row[aria-pressed="true"] .sequencer__team {
+    color: var(--ink);
+  }
+
+  /* Unlit pads sit recessed in the panel; lit pads are raised white keys. */
+  .pad {
+    aspect-ratio: 1;
+    border-radius: 5px;
+    background: var(--chassis-lo);
+    box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.3);
+    transition: translate var(--press-duration) ease-out, background 160ms ease-out;
+  }
+
+  .pad--on {
+    background: linear-gradient(180deg, var(--key-white), #cfcdc6);
+    box-shadow:
+      0 2px 0 #9e9c95,
+      inset 0 1px 0 rgb(255 255 255 / 0.6);
+  }
+
+  .sequencer__row[aria-pressed="true"] .pad--on {
+    background: var(--accent);
+    box-shadow:
+      0 2px 0 color-mix(in srgb, var(--accent) 60%, black),
+      0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .sequencer__row:active .pad {
+    translate: 0 2px;
+  }
+
+  .sequencer__screen {
+    min-height: 100%;
+  }
+
+  .sequencer[data-ready] .role:not([data-active]) {
+    display: none;
+  }
+
+  .role {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .role + .role {
+    margin-top: var(--space-5);
+  }
+
+  .sequencer[data-ready] .role + .role {
+    margin-top: 0;
+  }
+
+  .role__title {
+    font-size: var(--text-lg);
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .role__meta {
+    color: var(--screen-dim);
+    font-size: var(--text-sm);
+  }
+
+  .role__highlights {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-left: 1.1em;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 56rem) {
+    .sequencer {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

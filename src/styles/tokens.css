@@ -1,0 +1,131 @@
+/*
+ * Design tokens. Components should only use these variables.
+ * Finish (light/dark) is set by data-finish on <html>; accent by data-accent.
+ */
+
+:root {
+  /* Type */
+  --font-body: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-dot: "Doto Variable", ui-monospace, monospace;
+  --stretch-wide: 118%;
+  --stretch-narrow: 75%;
+
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  --text-display: clamp(2.75rem, 1.5rem + 5vw, 5.25rem);
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* Shape */
+  --radius-unit: 22px;
+  --radius-screen: 10px;
+  --radius-key: 9px;
+  --page-width: 72rem;
+
+  /* Keycap colors (same in both finishes, like real plastic) */
+  --key-orange: #ff5a1f;
+  --key-blue: #2f63d8;
+  --key-yellow: #f5c518;
+  --key-white: #f3f2ee;
+  --key-black: #1d1d1d;
+
+  /* Screen (always a dark OLED panel) */
+  --screen-bg: #0b0c0b;
+  --screen-ink: #ecefe8;
+  --screen-dim: #8b9088;
+  --screen-off: #262825;
+
+  /* Game cases: shell is the plastic, band is the platform header printed
+     across the top of the cover, ink is its text. Pairs pass 4.5:1. */
+  --case-ps5-shell: #2253c4;
+  --case-ps5-band: #f4f4f1;
+  --case-ps5-ink: #0b0b0b;
+  --case-xbox-shell: #18891d;
+  --case-xbox-band: #111111;
+  --case-xbox-ink: #ffffff;
+  --case-switch-shell: #d8101c;
+  --case-switch-band: #c4000f;
+  --case-switch-ink: #ffffff;
+  --case-pc-shell: #161616;
+  --case-pc-band: #2b2d31;
+  --case-pc-ink: #ffffff;
+  /* Size of one millimetre of a real case on screen. */
+  --case-mm: clamp(0.95px, 0.78px + 0.05vw, 1.2px);
+
+  /* Book cloth for spines, each paired with an ink that passes 4.5:1 on it. */
+  --cloth-orange: #e8542a;
+  --cloth-blue: #23449c;
+  --cloth-yellow: #eec12c;
+  --cloth-cream: #e9e4d6;
+  --cloth-black: #1d1d1d;
+  --cloth-green: #2f6b4f;
+  --cloth-red: #a3292b;
+  --cloth-grey: #8d8f8a;
+  --cloth-ink-dark: #151515;
+  --cloth-ink-light: #f3f2ee;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --press-duration: 70ms;
+
+  /* Disc: the rainbow sheen of a pressed disc's data side */
+  --disc-sheen: conic-gradient(
+    from 30deg,
+    #d9dde2,
+    #f4f1ea,
+    #b8c4d4,
+    #e8e0f0,
+    #cfd8c8,
+    #f2eee4,
+    #c2cad6,
+    #d9dde2
+  );
+
+  /* Accent (overridden by the accent knob). As a text color, use it only on
+     --screen-bg; on the chassis it is too low-contrast. Use --ink there. */
+  --accent: var(--key-orange);
+}
+
+:root[data-accent="blue"] { --accent: #4d86ff; }
+:root[data-accent="green"] { --accent: #35d07f; }
+:root[data-accent="yellow"] { --accent: var(--key-yellow); }
+
+/* Aluminum (light) finish is the default */
+:root {
+  color-scheme: light;
+  --desk: #c9c9c3;
+  --chassis: #dededa;
+  --chassis-hi: #f1f1ed;
+  --chassis-lo: #b4b4ae;
+  --chassis-groove: #a9a9a3;
+  --ink: #151515;
+  --ink-soft: #4b4b47;
+  --screw: #9d9d97;
+  --shadow-unit: 0 1px 0 var(--chassis-hi) inset, 0 -1px 0 rgb(0 0 0 / 0.08) inset,
+    0 18px 30px -18px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.12);
+}
+
+:root[data-finish="black"] {
+  color-scheme: dark;
+  --desk: #0f0f0f;
+  --chassis: #222221;
+  --chassis-hi: #333331;
+  --chassis-lo: #141413;
+  --chassis-groove: #0c0c0b;
+  --ink: #ebebe6;
+  --ink-soft: #a7a7a0;
+  --screw: #4a4a47;
+  --shadow-unit: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 -1px 0 rgb(0 0 0 / 0.5) inset,
+    0 18px 34px -16px rgb(0 0 0 / 0.9), 0 2px 4px rgb(0 0 0 / 0.5);
+}

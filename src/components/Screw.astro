@@ -1,0 +1,66 @@
+---
+/**
+ * A countersunk Phillips screw head, for chassis corners and panels.
+ * Each screw can sit at its own angle, like screws tightened by hand.
+ */
+type Props = {
+  /** Rotation of the cross slot, in degrees. */
+  angle?: number;
+  class?: string;
+};
+
+const { angle = 0, class: className } = Astro.props;
+---
+
+<span class:list={["screw", className]} style={{ "--angle": `${angle}deg` }} aria-hidden="true">
+  <span class="screw__head"></span>
+</span>
+
+<style>
+  /* The countersunk hole: a dark ring sunk into the panel. */
+  .screw {
+    display: block;
+    width: 11px;
+    height: 11px;
+    padding: 1.5px;
+    border-radius: 50%;
+    background: var(--chassis-lo);
+    box-shadow:
+      inset 0 1px 1px rgb(0 0 0 / 0.45),
+      0 1px 0 var(--chassis-hi);
+  }
+
+  /* Domed metal head lit from the top left, with a Phillips cross. */
+  .screw__head {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--screw) 40%, white) 0,
+      var(--screw) 45%,
+      color-mix(in srgb, var(--screw) 65%, black) 100%
+    );
+    rotate: var(--angle);
+  }
+
+  .screw__head::before,
+  .screw__head::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 62%;
+    height: 1.4px;
+    translate: -50% -50%;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--screw) 35%, black);
+    box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.35);
+  }
+
+  .screw__head::after {
+    rotate: 90deg;
+  }
+</style>

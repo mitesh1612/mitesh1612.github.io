@@ -1,0 +1,124 @@
+---
+/**
+ * A number on a seven-segment display, with a silkscreen label underneath.
+ * Supports digits, "-" and "."; the unit is printed small after the digits.
+ */
+type Props = {
+  value: string;
+  unit?: string;
+  label: string;
+};
+
+const { value, unit, label } = Astro.props;
+
+type Segment = "a" | "b" | "c" | "d" | "e" | "f" | "g";
+
+const glyphs: Record<string, Segment[]> = {
+  "0": ["a", "b", "c", "d", "e", "f"],
+  "1": ["b", "c"],
+  "2": ["a", "b", "g", "e", "d"],
+  "3": ["a", "b", "g", "c", "d"],
+  "4": ["f", "g", "b", "c"],
+  "5": ["a", "f", "g", "c", "d"],
+  "6": ["a", "f", "g", "e", "c", "d"],
+  "7": ["a", "b", "c"],
+  "8": ["a", "b", "c", "d", "e", "f", "g"],
+  "9": ["a", "b", "c", "d", "f", "g"],
+  "-": ["g"],
+};
+
+// Geometry of one 12 x 22 digit cell.
+const thickness = 2.2;
+const [left, right, top, middle, bottom] = [1.5, 10.5, 1.5, 11, 20.5];
+
+function horizontal(y: number) {
+  const h = thickness / 2;
+  return `${left + h},${y} ${left + thickness},${y - h} ${right - thickness},${y - h} ${right - h},${y} ${right - thickness},${y + h} ${left + thickness},${y + h}`;
+}
+
+function vertical(x: number, y1: number, y2: number) {
+  const h = thickness / 2;
+  return `${x},${y1 + h} ${x + h},${y1 + thickness} ${x + h},${y2 - thickness} ${x},${y2 - h} ${x - h},${y2 - thickness} ${x - h},${y1 + thickness}`;
+}
+
+const segments: Record<Segment, string> = {
+  a: horizontal(top),
+  g: horizontal(middle),
+  d: horizontal(bottom),
+  f: vertical(left, top, middle),
+  b: vertical(right, top, middle),
+  e: vertical(left, middle, bottom),
+  c: vertical(right, middle, bottom),
+};
+
+// A "." lights the decimal point of the digit before it.
+const cells: { lit: Segment[]; dot: boolean }[] = [];
+for (const char of value) {
+  if (char === "." && cells.length > 0) cells[cells.length - 1].dot = true;
+  else cells.push({ lit: glyphs[char] ?? [], dot: false });
+}
+---
+
+<div class="seven-seg">
+  <div class="seven-seg__display" aria-hidden="true">
+    {
+      cells.map((cell) => (
+        <svg viewBox="0 0 14 22" class="seven-seg__digit">
+          {(Object.keys(segments) as Segment[]).map((name) => (
+            <polygon points={segments[name]} class:list={{ on: cell.lit.includes(name) }} />
+          ))}
+          <circle cx="13" cy="20.5" r="1.2" class:list={{ on: cell.dot }} />
+        </svg>
+      ))
+    }
+    {unit && <span class="seven-seg__unit">{unit}</span>}
+  </div>
+  <p class="silk">
+    <span class="visually-hidden">{value}{unit} </span>{label}
+  </p>
+</div>
+
+<style>
+  .seven-seg {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+
+  .seven-seg__display {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: 6px;
+    background: var(--screen-bg);
+    box-shadow:
+      0 0 0 3px var(--chassis-lo),
+      inset 0 2px 6px rgb(0 0 0 / 0.8);
+  }
+
+  .seven-seg__digit {
+    width: 1.35rem;
+    height: auto;
+  }
+
+  polygon,
+  circle {
+    fill: var(--screen-off);
+  }
+
+  polygon.on,
+  circle.on {
+    fill: var(--accent);
+    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent) 60%, transparent));
+  }
+
+  .seven-seg__unit {
+    margin-left: var(--space-1);
+    color: var(--accent);
+    font-family: var(--font-dot);
+    font-weight: 800;
+    font-size: var(--text-lg);
+    line-height: 1;
+  }
+</style>

@@ -1,0 +1,140 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import Unit from "@/components/Unit.astro";
+import Key from "@/components/Key.astro";
+import SevenSeg from "@/components/SevenSeg.astro";
+import { getProjects } from "@/lib/content";
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project, next } = Astro.props;
+const { title, model, summary, stats, stack, links } = project.data;
+const { Content } = await render(project);
+---
+
+<Base title={title} description={summary}>
+  <Unit model={model} title={title} level={1} hideTitle>
+    <article class="case-study">
+      <header class="case-study__head">
+        <p class="case-study__title" aria-hidden="true">{title}</p>
+        <p class="case-study__summary">{summary}</p>
+      </header>
+
+      <aside class="case-study__specs" aria-label="Details">
+        {
+          stats.length > 0 && (
+            <div class="case-study__stats">
+              {stats.map((stat) => (
+                <SevenSeg value={stat.value} unit={stat.unit} label={stat.label} />
+              ))}
+            </div>
+          )
+        }
+        <dl>
+          <dt class="silk">stack</dt>
+          <dd>{stack.join(", ")}</dd>
+        </dl>
+        {
+          links.map((link) => (
+            <Key href={link.href} color="black" glyph="↗">
+              {link.label}
+            </Key>
+          ))
+        }
+      </aside>
+
+      <div class="prose case-study__body">
+        <Content />
+      </div>
+    </article>
+
+    <nav class="case-study__nav" aria-label="Projects">
+      <Key href="/work/" color="white" glyph="←">all work</Key>
+      <Key href={`/work/${next.id}/`} color="orange" glyph="→">next: {next.data.title}</Key>
+    </nav>
+  </Unit>
+</Base>
+
+<style>
+  .case-study {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+    grid-template-areas:
+      "head specs"
+      "body specs";
+    gap: var(--space-6) var(--space-7);
+  }
+
+  .case-study__head {
+    grid-area: head;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .case-study__title {
+    font-size: clamp(2.25rem, 1.25rem + 3.5vw, 4rem);
+    font-stretch: var(--stretch-narrow);
+    font-weight: 850;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .case-study__summary {
+    max-width: 50ch;
+    font-size: var(--text-lg);
+    color: var(--ink-soft);
+  }
+
+  .case-study__specs {
+    grid-area: specs;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-5);
+  }
+
+  .case-study__stats {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .case-study__specs dl {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+  }
+
+  .case-study__specs dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .case-study__body {
+    grid-area: body;
+  }
+
+  .case-study__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--chassis-groove);
+  }
+
+  @media (max-width: 52rem) {
+    .case-study {
+      grid-template-columns: 1fr;
+      grid-template-areas: "head" "specs" "body";
+    }
+  }
+</style>

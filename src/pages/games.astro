@@ -1,0 +1,23 @@
+---
+import Base from "@/layouts/Base.astro";
+import Unit from "@/components/Unit.astro";
+import GameShelf from "@/components/GameShelf.astro";
+import { getGames } from "@/lib/content";
+
+const games = await getGames();
+---
+
+<Base title="Game case" description="Games Mitesh Shah is playing and has played.">
+  <Unit model="GC–04" title="Game case" level={1}>
+    <p class="intro">What I'm playing, what I finished, and what's waiting. Turn the knob to pick a platform.</p>
+    <GameShelf games={games} filterable showNotes />
+  </Unit>
+</Base>
+
+<style>
+  .intro {
+    max-width: 60ch;
+    margin-bottom: var(--space-6);
+    font-size: var(--text-lg);
+  }
+</style>

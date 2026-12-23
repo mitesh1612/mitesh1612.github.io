@@ -1,0 +1,78 @@
+---
+import "@/styles/global.css";
+import Nav from "@/components/Nav.astro";
+import SpecPlate from "@/components/SpecPlate.astro";
+import { site, socialLinks } from "@/data/site";
+
+type Props = {
+  /** Page title; the site name is appended. Omit on the home page. */
+  title?: string;
+  description?: string;
+};
+
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} · ${site.title}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  jobTitle: site.role,
+  url: Astro.site?.href,
+  sameAs: socialLinks.filter((link) => link.label !== "RSS").map((link) => link.href),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Mitesh Shah's blog" href={site.blogFeedUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#dededa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#222221" media="(prefers-color-scheme: dark)" />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <!-- Apply stored finish and accent before paint. Mirrors src/scripts/preferences.ts. -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        root.dataset.js = "";
+        let stored = {};
+        try {
+          stored = { finish: localStorage.getItem("finish"), accent: localStorage.getItem("accent") };
+        } catch {}
+        const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.finish = stored.finish ?? (prefersDark ? "black" : "aluminum");
+        if (stored.accent) root.dataset.accent = stored.accent;
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="page">
+      <Nav />
+      <main class="page__main">
+        <slot />
+      </main>
+      <SpecPlate />
+    </div>
+    <script>
+      import "@/scripts/site";
+    </script>
+  </body>
+</html>
+
+<style>
+  .page__main {
+    display: grid;
+    gap: var(--space-5);
+  }
+</style>

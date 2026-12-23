@@ -1,0 +1,120 @@
+---
+/**
+ * GC–04 shelf: game cases with a platform knob that filters them.
+ * Without JavaScript every game stays visible.
+ */
+import type { CollectionEntry } from "astro:content";
+import { platforms, type PlatformId } from "@/data/platforms";
+import GameCase from "./GameCase.astro";
+import Knob from "./Knob.astro";
+import Screen from "./Screen.astro";
+import { shelfCountMessage } from "@/lib/shelf-message";
+
+type Props = {
+  games: CollectionEntry<"games">[];
+  /** Show the platform knob. Off for short shelves like the home page. */
+  filterable?: boolean;
+  showNotes?: boolean;
+};
+
+const { games, filterable = false, showNotes = false } = Astro.props;
+
+const knobOptions = [
+  { value: "all", label: "all" },
+  ...(Object.keys(platforms) as PlatformId[]).map((id) => ({ value: id, label: platforms[id].label })),
+];
+const playing = games.filter((game) => game.data.status === "playing").length;
+const completed = games.filter((game) => game.data.status === "completed").length;
+---
+
+<game-shelf class="shelf">
+  {
+    filterable && (
+      <div class="shelf__controls js-only">
+        <Knob name="platform" label="platform" options={knobOptions} />
+        <Screen label="count" class="shelf__count">
+          <p role="status" data-shelf-status>{shelfCountMessage(games.length)}</p>
+          <p class="shelf__dim">
+            {playing} playing · {completed} completed
+          </p>
+        </Screen>
+      </div>
+    )
+  }
+
+  <ul class="shelf__games">
+    {
+      games.map((game) => (
+        <li data-platform={game.data.platform}>
+          <GameCase game={game} showNote={showNotes} />
+        </li>
+      ))
+    }
+  </ul>
+</game-shelf>
+
+<script>
+  import { shelfCountMessage } from "@/lib/shelf-message";
+
+  class GameShelf extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener("knob-change", this.onKnobChange);
+    }
+
+    disconnectedCallback() {
+      this.removeEventListener("knob-change", this.onKnobChange);
+    }
+
+    private onKnobChange = (event: Event) => {
+      const { value, label } = (event as CustomEvent<{ value: string; label: string }>).detail;
+      let visible = 0;
+
+      for (const item of this.querySelectorAll<HTMLElement>("li[data-platform]")) {
+        item.hidden = value !== "all" && item.dataset.platform !== value;
+        if (!item.hidden) visible++;
+      }
+
+      const status = this.querySelector("[data-shelf-status]");
+      if (status) status.textContent = shelfCountMessage(visible, value === "all" ? undefined : label);
+    };
+  }
+
+  customElements.define("game-shelf", GameShelf);
+</script>
+
+<style>
+  .shelf {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .shelf__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .shelf__count {
+    min-width: 14rem;
+    font-size: var(--text-lg);
+  }
+
+  .shelf__dim {
+    color: var(--screen-dim);
+    font-size: var(--text-sm);
+  }
+
+  /* The shelf: a ledge under the cases. */
+  .shelf__games {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 12rem));
+    gap: var(--space-6) var(--space-5);
+    margin: 0;
+    padding: 0 0 var(--space-4);
+    list-style: none;
+    border-bottom: 10px solid var(--chassis-lo);
+    box-shadow: 0 1px 0 var(--chassis-hi);
+  }
+
+</style>

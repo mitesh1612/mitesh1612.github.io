@@ -1,0 +1,101 @@
+---
+/** Footer styled as a printed rating plate on the back of a device. */
+import { site, socialLinks } from "@/data/site";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="plate">
+  <div class="plate__id">
+    <p class="plate__model">MS–01</p>
+    <p class="silk">personal unit · {site.location.toLowerCase()}</p>
+  </div>
+
+  <ul class="plate__links" aria-label="Elsewhere">
+    {socialLinks.map((link) => <li><a href={link.href}>{link.label.toLowerCase()}</a></li>)}
+  </ul>
+
+  <dl class="plate__specs">
+    <div><dt>input</dt><dd>ideas, bug reports</dd></div>
+    <div><dt>output</dt><dd>code, posts, saves</dd></div>
+    <div><dt>s/n</dt><dd class="plate__serial">MS16-{year}-0612</dd></div>
+  </dl>
+
+  <p class="silk plate__note">designed and assembled in vadodara. built with astro. © {year} {site.name.toLowerCase()}</p>
+</footer>
+
+<style>
+  .plate {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: var(--space-4) var(--space-6);
+    padding: var(--space-5) var(--space-6);
+    border: 1.5px solid var(--ink-soft);
+    border-radius: 12px;
+    color: var(--ink-soft);
+  }
+
+  .plate__model {
+    font-family: var(--font-dot);
+    font-weight: 800;
+    font-size: var(--text-xl);
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .plate__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .plate__links a {
+    color: var(--ink);
+    text-underline-offset: 3px;
+  }
+
+  .plate__specs {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    font-size: var(--text-xs);
+  }
+
+  .plate__specs div {
+    display: grid;
+    grid-template-columns: 4rem auto;
+  }
+
+  .plate__specs dt {
+    font-stretch: var(--stretch-wide);
+    font-weight: 700;
+  }
+
+  .plate__specs dd {
+    margin: 0;
+  }
+
+  .plate__serial {
+    font-family: var(--font-dot);
+    font-weight: 700;
+  }
+
+  .plate__note {
+    grid-column: 1 / -1;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--chassis-groove);
+  }
+
+  @media (max-width: 48rem) {
+    .plate {
+      grid-template-columns: 1fr;
+      padding: var(--space-5) var(--space-4);
+    }
+  }
+</style>

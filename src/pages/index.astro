@@ -1,0 +1,81 @@
+---
+import Base from "@/layouts/Base.astro";
+import Unit from "@/components/Unit.astro";
+import Key from "@/components/Key.astro";
+import ProfileUnit from "@/components/ProfileUnit.astro";
+import ProjectModule from "@/components/ProjectModule.astro";
+import TapeDeck from "@/components/TapeDeck.astro";
+import GameShelf from "@/components/GameShelf.astro";
+import Sequencer from "@/components/Sequencer.astro";
+import { getFeaturedProjects, getGames } from "@/lib/content";
+import { getLatestPosts } from "@/lib/blog-feed";
+
+const [projects, games, posts] = await Promise.all([getFeaturedProjects(), getGames(), getLatestPosts(5)]);
+const [leadProject, ...otherProjects] = projects;
+const nowPlaying = games.find((game) => game.data.status === "playing");
+
+const statuses = [
+  leadProject && { label: "building", value: leadProject.data.title, href: `/work/${leadProject.id}/` },
+  posts[0] && { label: "writing", value: posts[0].title, href: posts[0].url },
+  nowPlaying && { label: "playing", value: nowPlaying.data.title, href: "/games/" },
+].filter((status) => Boolean(status)) as { label: string; value: string; href?: string }[];
+---
+
+<Base>
+  <ProfileUnit statuses={statuses} />
+
+  <Unit id="work" model="WK–02" title="selected work">
+    <div class="work">
+      {leadProject && <ProjectModule project={leadProject} size="large" />}
+      <div class="work__rest">
+        {otherProjects.map((project) => <ProjectModule project={project} />)}
+        <Key href="/work/" color="yellow">all work</Key>
+      </div>
+    </div>
+  </Unit>
+
+  <Unit id="writing" model="TX–03" title="writing">
+    <TapeDeck posts={posts} />
+  </Unit>
+
+  <Unit id="games" model="GC–04" title="game case">
+    <GameShelf games={games.slice(0, 6)} />
+    <div class="games__more">
+      <Key href="/games/" color="blue">open the case</Key>
+    </div>
+  </Unit>
+
+  <Unit id="experience" model="SQ–05" title="experience">
+    <Sequencer />
+  </Unit>
+</Base>
+
+<style>
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .work__rest {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+    justify-items: start;
+  }
+
+  .work__rest > :global(.module) {
+    justify-self: stretch;
+  }
+
+  .games__more {
+    margin-top: var(--space-6);
+  }
+
+  @media (max-width: 52rem) {
+    .work {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

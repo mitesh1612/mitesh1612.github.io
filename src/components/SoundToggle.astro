@@ -1,0 +1,51 @@
+---
+/** Speaker grille that turns UI sounds on and off. */
+---
+
+<button type="button" class="speaker" aria-pressed="false">
+  <span class="speaker__grille" aria-hidden="true"></span>
+  <span class="silk">sound</span>
+</button>
+
+<script>
+  import { isSoundOn, play, setSoundOn } from "@/scripts/sound";
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".speaker")) {
+    button.setAttribute("aria-pressed", String(isSoundOn()));
+    button.addEventListener("click", () => {
+      const on = !isSoundOn();
+      setSoundOn(on);
+      button.setAttribute("aria-pressed", String(on));
+      play("switch");
+    });
+  }
+</script>
+
+<style>
+  .speaker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .speaker__grille {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--ink) 1.1px, transparent 1.6px) 0 0 / 5px 5px;
+    mask: radial-gradient(circle, #000 64%, transparent 66%);
+    opacity: 0.55;
+    transition: opacity 160ms ease-out;
+  }
+
+  .speaker[aria-pressed="true"] .speaker__grille {
+    opacity: 1;
+    background-image: radial-gradient(circle, var(--accent) 1.1px, transparent 1.6px);
+  }
+</style>

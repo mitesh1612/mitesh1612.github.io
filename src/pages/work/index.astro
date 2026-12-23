@@ -1,0 +1,38 @@
+---
+import Base from "@/layouts/Base.astro";
+import Unit from "@/components/Unit.astro";
+import ProjectModule from "@/components/ProjectModule.astro";
+import { getProjects } from "@/lib/content";
+
+const projects = await getProjects();
+---
+
+<Base title="Work" description="Things Mitesh Shah has designed and built.">
+  <Unit model="WK–02" title="Work" level={1}>
+    <p class="intro">
+      Things I designed and built, mostly at Microsoft. Each one says what was hard, what I built, and what
+      changed.
+    </p>
+    <div class="modules">
+      {projects.map((project, index) => <ProjectModule project={project} size={index === 0 ? "large" : "compact"} />)}
+    </div>
+  </Unit>
+</Base>
+
+<style>
+  .intro {
+    max-width: 60ch;
+    margin-bottom: var(--space-6);
+    font-size: var(--text-lg);
+  }
+
+  .modules {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: var(--space-5);
+  }
+
+  .modules > :global(.module--large) {
+    grid-column: 1 / -1;
+  }
+</style>

@@ -1,0 +1,94 @@
+/*
+ * Design tokens. Components should only use these variables.
+ * Finish (light/dark) is set by data-finish on <html>; accent by data-accent.
+ */
+
+:root {
+  /* Type */
+  --font-body: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-dot: "Doto Variable", ui-monospace, monospace;
+  --stretch-wide: 118%;
+  --stretch-narrow: 75%;
+
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  --text-display: clamp(2.75rem, 1.5rem + 5vw, 5.25rem);
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* Shape */
+  --radius-unit: 22px;
+  --radius-screen: 10px;
+  --radius-key: 9px;
+  --page-width: 72rem;
+
+  /* Keycap colors (same in both finishes, like real plastic) */
+  --key-orange: #ff5a1f;
+  --key-blue: #2f63d8;
+  --key-yellow: #f5c518;
+  --key-white: #f3f2ee;
+  --key-black: #1d1d1d;
+
+  /* Screen (always a dark OLED panel) */
+  --screen-bg: #0b0c0b;
+  --screen-ink: #ecefe8;
+  --screen-dim: #8b9088;
+  --screen-off: #262825;
+
+  /* Platform bands for game cases */
+  --platform-ps5: #0b3fa8;
+  --platform-xbox: #107c10;
+  --platform-switch: #e60012;
+  --platform-pc: #2b2d31;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --press-duration: 70ms;
+
+  /* Accent (overridden by the accent knob) */
+  --accent: var(--key-orange);
+}
+
+:root[data-accent="blue"] { --accent: #4d86ff; }
+:root[data-accent="green"] { --accent: #35d07f; }
+:root[data-accent="yellow"] { --accent: var(--key-yellow); }
+
+/* Aluminum (light) finish is the default */
+:root {
+  color-scheme: light;
+  --desk: #c9c9c3;
+  --chassis: #dededa;
+  --chassis-hi: #f1f1ed;
+  --chassis-lo: #b4b4ae;
+  --chassis-groove: #a9a9a3;
+  --ink: #151515;
+  --ink-soft: #4b4b47;
+  --screw: #9d9d97;
+  --shadow-unit: 0 1px 0 var(--chassis-hi) inset, 0 -1px 0 rgb(0 0 0 / 0.08) inset,
+    0 18px 30px -18px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.12);
+}
+
+:root[data-finish="black"] {
+  color-scheme: dark;
+  --desk: #0f0f0f;
+  --chassis: #222221;
+  --chassis-hi: #333331;
+  --chassis-lo: #141413;
+  --chassis-groove: #0c0c0b;
+  --ink: #ebebe6;
+  --ink-soft: #a7a7a0;
+  --screw: #4a4a47;
+  --shadow-unit: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 -1px 0 rgb(0 0 0 / 0.5) inset,
+    0 18px 34px -16px rgb(0 0 0 / 0.9), 0 2px 4px rgb(0 0 0 / 0.5);
+}

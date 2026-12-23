@@ -1,0 +1,67 @@
+---
+/** Slide switch between the aluminum and black finishes. */
+---
+
+<label class="switch">
+  <span class="silk">alu</span>
+  <input type="checkbox" role="switch" class="switch__input" data-sound="switch" aria-label="Black edition finish" />
+  <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+  <span class="silk">blk</span>
+</label>
+
+<script>
+  import { getFinish, setFinish } from "@/scripts/preferences";
+
+  for (const input of document.querySelectorAll<HTMLInputElement>(".switch__input")) {
+    input.checked = getFinish() === "black";
+    input.addEventListener("change", () => setFinish(input.checked ? "black" : "aluminum"));
+  }
+</script>
+
+<style>
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: pointer;
+  }
+
+  .switch__input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .switch__track {
+    position: relative;
+    width: 3.25rem;
+    height: 1.5rem;
+    border-radius: 4px;
+    background: var(--chassis-groove);
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.45);
+  }
+
+  .switch__thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 1.5rem;
+    height: calc(100% - 6px);
+    border-radius: 3px;
+    background:
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 4px),
+      linear-gradient(180deg, var(--key-white), #c9c8c2);
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.4);
+    transition: translate 160ms var(--ease-out);
+  }
+
+  .switch__input:checked + .switch__track .switch__thumb {
+    translate: calc(3.25rem - 1.5rem - 6px) 0;
+  }
+
+  .switch__input:focus-visible + .switch__track {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+</style>

@@ -1,0 +1,205 @@
+---
+/**
+ * TX–03: latest blog posts as tracks on a tape deck.
+ * Reels turn while you hover the deck or focus a track.
+ */
+import type { BlogPost } from "@/lib/blog-feed";
+import { site } from "@/data/site";
+import Screen from "./Screen.astro";
+import Key from "./Key.astro";
+
+type Props = { posts: BlogPost[] };
+
+const { posts } = Astro.props;
+const [latest] = posts;
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "2-digit" });
+const trackNumber = (index: number) => `${index < 3 ? "a" : "b"}${(index % 3) + 1}`;
+---
+
+<div class="deck">
+  <div class="cassette" aria-hidden="true">
+    <div class="cassette__label">
+      <span class="cassette__side">a</span>
+      <span class="cassette__title">{latest?.title}</span>
+    </div>
+    <div class="cassette__window">
+      <span class="reel reel--full"></span>
+      <span class="reel"></span>
+    </div>
+  </div>
+
+  <div class="deck__side">
+    <Screen label="tracks">
+      <ol class="tracks">
+        {
+          posts.map((post, index) => (
+            <li>
+              <span class="tracks__no">{trackNumber(index)}</span>
+              <a href={post.url}>{post.title}</a>
+              <time datetime={post.date.toISOString()}>{dateFormat.format(post.date).toLowerCase()}</time>
+            </li>
+          ))
+        }
+      </ol>
+    </Screen>
+
+    <div class="deck__keys">
+      {latest && <Key href={latest.url} color="orange" glyph="▶">play latest</Key>}
+      <Key href={`${site.blogUrl}posts/`} color="white" glyph="≡">all posts</Key>
+    </div>
+  </div>
+</div>
+
+<style>
+  .deck {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .cassette {
+    position: relative;
+    aspect-ratio: 1.6;
+    padding: 9% 7% 0;
+    border-radius: 12px;
+    background:
+      radial-gradient(circle at 5% 7%, var(--screw) 2px, transparent 3px),
+      radial-gradient(circle at 95% 7%, var(--screw) 2px, transparent 3px),
+      linear-gradient(180deg, #34332f, #1d1c1a);
+    box-shadow: var(--shadow-unit);
+  }
+
+  .cassette__label {
+    position: relative;
+    height: 74%;
+    padding: 3% 5%;
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--key-white) 0 44%, var(--accent) 44%);
+    color: #151515;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .cassette__side {
+    font-family: var(--font-dot);
+    font-weight: 900;
+    font-size: var(--text-lg);
+    line-height: 1;
+  }
+
+  .cassette__title {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .cassette__window {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% 0;
+    width: 62%;
+    height: 30%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6%;
+    border-radius: 999px;
+    background: #121210;
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.8);
+  }
+
+  .reel {
+    --tape: 0px;
+    width: 26%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, #121210 22%, transparent 23%),
+      repeating-conic-gradient(var(--key-white) 0 14deg, transparent 14deg 60deg);
+    box-shadow: 0 0 0 var(--tape) #4a3426;
+    animation: spin 2.4s linear infinite paused;
+  }
+
+  .reel--full {
+    --tape: 6px;
+  }
+
+  .deck:hover .reel,
+  .deck:focus-within .reel {
+    animation-play-state: running;
+  }
+
+  @keyframes spin {
+    to { rotate: -360deg; }
+  }
+
+  .deck__side {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .tracks {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tracks li {
+    display: grid;
+    grid-template-columns: 2rem 1fr auto;
+    gap: var(--space-3);
+    align-items: baseline;
+  }
+
+  .tracks__no,
+  .tracks time {
+    color: var(--screen-dim);
+    font-size: var(--text-sm);
+  }
+
+  .tracks a {
+    font-family: var(--font-body);
+    font-weight: 500;
+    color: var(--screen-ink);
+    text-decoration: none;
+  }
+
+  .tracks a:hover {
+    color: var(--accent);
+  }
+
+  .tracks a:focus-visible {
+    outline-color: var(--accent);
+    box-shadow: none;
+  }
+
+  .deck__keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  @media (max-width: 48rem) {
+    .deck {
+      grid-template-columns: 1fr;
+    }
+
+    .cassette {
+      max-width: 22rem;
+    }
+
+    .tracks time {
+      display: none;
+    }
+  }
+</style>

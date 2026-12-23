@@ -1,0 +1,42 @@
+# Design
+
+The site is a small product line. Each section is a "unit": an aluminum chassis with a model number, silkscreen labels, screws, and its own screen and controls.
+
+## Finishes
+
+Two finishes, picked by the slide switch (defaults to the system setting):
+
+- **Aluminum** (light): warm gray chassis, black ink.
+- **Black edition** (dark): graphite chassis, off-white ink.
+
+Screens are always dark OLED panels with dot-matrix type in both finishes.
+
+## Color
+
+All colors live in `src/styles/tokens.css`. Use the tokens, never raw hex values in components.
+
+- `--accent`: one signal color, picked with the accent knob (orange by default). Used for LEDs, focus rings and screen highlights.
+- Keycap colors (`--key-*`): orange, blue, yellow, white, black. Only used on keys and small markers.
+
+## Type
+
+- **Archivo** (variable width): body and headings. Expanded width (`--stretch-wide`) for silkscreen labels; condensed for large display text.
+- **Doto** (dot matrix): only inside screens, seven-segment-style labels and serial numbers. Never for paragraphs.
+
+## Components
+
+| Component | Use |
+|---|---|
+| `Unit` | A section chassis. Takes a model number and name. |
+| `Screen` | Inset OLED panel for short text: names, status, lists. |
+| `Key` | Link or button styled as a heavy keycap. |
+| `Knob` | Rotary selector built on native radio inputs. |
+| `SevenSeg` | Numbers on a seven-segment display. |
+| `Led` | Status light. |
+
+## Rules
+
+- Long text (case studies, notes) sits on the plain chassis, not on screens.
+- Every control is a real `button`, `a` or `input`, reachable by keyboard.
+- Motion: the screen boot on the home page is the one authored moment. Everything else is small and respects `prefers-reduced-motion`.
+- Sounds are off by default.

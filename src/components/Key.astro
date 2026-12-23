@@ -1,0 +1,103 @@
+---
+/**
+ * A heavy keycap. Renders a link when `href` is set, otherwise a button.
+ * The top face shows the label and an optional glyph.
+ */
+import type { HTMLAttributes } from "astro/types";
+
+export type KeyColor = "orange" | "blue" | "yellow" | "white" | "black";
+
+type Props = HTMLAttributes<"button"> & {
+  href?: string;
+  color?: KeyColor;
+  /** Small glyph printed under the label, e.g. "▶". */
+  glyph?: string;
+  size?: "md" | "lg";
+};
+
+const { href, color = "white", glyph, size = "md", class: className, ...rest } = Astro.props;
+const Tag = href ? "a" : "button";
+const external = href ? new URL(href, Astro.site).origin !== Astro.site?.origin : false;
+---
+
+<Tag
+  class:list={["key", `key--${color}`, `key--${size}`, className]}
+  href={href}
+  type={href ? undefined : "button"}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener" : undefined}
+  data-sound="key"
+  {...rest}
+>
+  <span class="key__label"><slot /></span>
+  {glyph && <span class="key__glyph" aria-hidden="true">{glyph}</span>}
+</Tag>
+
+<style>
+  .key {
+    --key: var(--key-white);
+    --key-ink: #151515;
+    --depth: 5px;
+
+    position: relative;
+    display: inline-grid;
+    grid-template-rows: 1fr auto;
+    align-content: space-between;
+    min-width: 5.75rem;
+    min-height: 3.75rem;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-key);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 42%),
+      var(--key);
+    color: var(--key-ink);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.55) inset,
+      0 var(--depth) 0 color-mix(in srgb, var(--key) 62%, black),
+      0 calc(var(--depth) + 4px) 10px -2px rgb(0 0 0 / 0.35);
+    transform: translateY(0);
+    transition:
+      transform var(--press-duration) ease-out,
+      box-shadow var(--press-duration) ease-out;
+  }
+
+  .key--lg {
+    min-width: 7.5rem;
+    min-height: 4.75rem;
+    font-size: var(--text-md);
+  }
+
+  .key--orange { --key: var(--key-orange); }
+  .key--yellow { --key: var(--key-yellow); }
+  .key--blue { --key: var(--key-blue); --key-ink: #fff; }
+  .key--black { --key: var(--key-black); --key-ink: #f3f2ee; }
+
+  .key:hover {
+    filter: brightness(1.04);
+  }
+
+  .key:active {
+    --depth: 1px;
+    transform: translateY(4px);
+  }
+
+  .key__label {
+    text-transform: lowercase;
+    font-stretch: var(--stretch-wide);
+    letter-spacing: 0.02em;
+  }
+
+  .key__glyph {
+    font-size: var(--text-lg);
+    line-height: 1;
+  }
+
+</style>

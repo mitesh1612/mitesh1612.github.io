@@ -6,6 +6,7 @@
 import Base from "@/layouts/Base.astro";
 import Unit from "@/components/Unit.astro";
 import Key from "@/components/Key.astro";
+import Screen from "@/components/Screen.astro";
 import { getLatestPosts } from "@/lib/blog-feed";
 import { site } from "@/data/site";
 
@@ -15,7 +16,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
 
 <Base title="Writing" description="Recent posts from Mitesh Shah's blog on backend engineering, .NET and Azure.">
   <Unit model="TX–03" title="Writing" level={1}>
-    <p class="intro">
+    <p class="unit-intro">
       I write about backend engineering, distributed systems, .NET and Azure. Here are my latest posts. Each
       one opens on the blog.
     </p>
@@ -24,19 +25,21 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
       {
         posts.map((post, index) => (
           <li class="post">
-            <p class="post__meta">
-              <span class="post__track">{`a${index + 1}`}</span>
-              <time datetime={post.date.toISOString()}>{dateFormat.format(post.date).toLowerCase()}</time>
-            </p>
-            <div class="post__body">
-              <h2 class="post__title">
-                <a href={post.url}>{post.title}</a>
-              </h2>
-              {post.description && <p class="post__description">{post.description}</p>}
-              <Key href={post.url} color="white" glyph="↗" aria-label={`Read the full post: ${post.title}`}>
-                read the full post
-              </Key>
-            </div>
+            <a class="post__link" href={post.url} aria-labelledby={`post-${index}`} data-sound="key">
+              <div class="post__meta">
+                <Screen class="post__track">
+                  <span>{`a${index + 1}`}</span>
+                </Screen>
+                <time datetime={post.date.toISOString()}>{dateFormat.format(post.date).toLowerCase()}</time>
+              </div>
+              <div class="post__body">
+                <h2 class="post__title" id={`post-${index}`}>{post.title}</h2>
+                {post.description && <p class="post__description">{post.description}</p>}
+              </div>
+              <span class="post__action silk" aria-hidden="true">
+                <span class="post__action-label">read the full post</span><span class="post__arrow">↗</span>
+              </span>
+            </a>
           </li>
         ))
       }
@@ -50,12 +53,6 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
 </Base>
 
 <style>
-  .intro {
-    max-width: 60ch;
-    margin-bottom: var(--space-6);
-    font-size: var(--text-lg);
-  }
-
   .posts {
     margin: 0;
     padding: 0;
@@ -63,60 +60,84 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
   }
 
   /* Each post is a row on the panel: track number and date on the left, the post on the right. */
-  .post {
+  .post__link {
     display: grid;
-    grid-template-columns: 9rem minmax(0, 1fr);
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
     gap: var(--space-2) var(--space-6);
-    padding-block: var(--space-6);
+    padding: var(--space-5) var(--space-2);
     border-top: 1px solid var(--chassis-groove);
+    text-decoration: none;
+  }
+
+  .post__link:focus-visible {
+    border-radius: 4px;
   }
 
   .post__meta {
     display: grid;
+    justify-items: start;
     align-content: start;
-    gap: var(--space-1);
-    font-family: var(--font-dot);
-    font-weight: 800;
+    gap: var(--space-3);
+    padding: var(--space-1);
+    font-size: var(--text-sm);
     color: var(--ink-soft);
   }
 
-  .post__track {
-    font-size: var(--text-xl);
+  .post__meta :global(.post__track .screen__glass) {
+    padding: var(--space-2) var(--space-3);
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px var(--chassis-lo), inset 0 2px 6px var(--panel-shadow);
+    color: var(--accent);
+    font-size: var(--text-lg);
+    font-weight: 800;
     line-height: 1;
-    color: var(--ink);
   }
 
   .post__body {
     display: grid;
     justify-items: start;
     gap: var(--space-3);
-    max-width: 62ch;
+    max-width: 65ch;
   }
 
   .post__title {
-    font-size: var(--text-xl);
+    font-size: clamp(1.35rem, 1rem + 1.35vw, 2rem);
     font-stretch: var(--stretch-narrow);
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -0.01em;
-    text-wrap: balance;
+    text-wrap: pretty;
   }
 
-  .post__title a {
-    text-decoration: none;
-  }
-
-  .post__title a:hover {
+  .post__link:is(:hover, :focus-visible) .post__title {
     text-decoration: underline;
-    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
   }
 
   .post__description {
     color: var(--ink-soft);
   }
 
-  .post__body :global(.key) {
-    margin-top: var(--space-2);
+  .post__action {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    align-self: start;
+    justify-self: end;
+    white-space: nowrap;
+  }
+
+  .post__arrow {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: var(--panel-recess);
+    box-shadow: inset 0 1px 2px var(--panel-shadow), 0 1px var(--chassis-hi);
+    color: var(--ink);
+    font-size: var(--text-md);
   }
 
   .more {
@@ -128,15 +149,24 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
     border-top: 1px solid var(--chassis-groove);
   }
 
-  @media (max-width: 40rem) {
-    .post {
-      grid-template-columns: 1fr;
+  @media (max-width: 46rem) {
+    .post__link {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-3);
     }
 
     .post__meta {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: var(--space-3);
+    }
+
+    .post__body {
+      grid-area: 2 / 1 / auto / -1;
+    }
+
+    .post__action-label {
+      display: none;
     }
   }
 </style>

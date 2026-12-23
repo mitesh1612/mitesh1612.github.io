@@ -16,7 +16,9 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--desk);
+  background:
+    radial-gradient(ellipse 66rem 40rem at top, var(--desk-light), transparent),
+    var(--desk);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--text-md);
@@ -54,11 +56,38 @@ a {
 }
 
 .page {
-  width: min(100% - 2 * var(--space-4), var(--page-width));
+  width: min(100% - 2 * clamp(var(--space-3), 3vw, var(--space-6)), var(--page-width));
   margin-inline: auto;
   display: grid;
-  gap: var(--space-5);
-  padding-block: var(--space-5) var(--space-8);
+  gap: var(--page-gap);
+  padding-block: var(--page-gap) var(--space-8);
+}
+
+.well {
+  border: 1px solid var(--chassis-groove);
+  border-radius: var(--radius-screen);
+  background: var(--panel-recess);
+  box-shadow: inset 0 2px 6px var(--panel-shadow), 0 1px var(--chassis-hi);
+}
+
+.unit-intro {
+  max-width: 62ch;
+  margin-bottom: clamp(var(--space-5), 3vw, var(--space-6));
+  color: var(--ink-soft);
+  font-size: clamp(var(--text-md), 1rem + 0.3vw, var(--text-lg));
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 1;
+  inset: var(--space-3) auto auto var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--chassis);
+  color: var(--ink);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
 }
 
 /* Silkscreen label: small, expanded caps printed on the chassis */

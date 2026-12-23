@@ -1,7 +1,7 @@
 ---
 /**
  * MS–01: the profile unit at the top of the home page.
- * Screen with name and intro, live status lights, and the device controls.
+ * Identity display, status lights and the device controls.
  */
 import Unit from "./Unit.astro";
 import Screen from "./Screen.astro";
@@ -23,22 +23,41 @@ const { statuses } = Astro.props;
 const link = (label: string) => socialLinks.find((item) => item.label === label)?.href;
 ---
 
-<Unit model="MS–01" title={site.name} level={1} hideTitle class="profile">
+<Unit model="MS–01" title={site.name} bodyHeading="profile-title" class="profile">
   <div class="profile__layout">
-    <Screen label="display" class="profile__screen">
-      <p class="profile__name boot" aria-hidden="true">{site.name}</p>
-      <p class="profile__role boot">{site.role.toLowerCase()}</p>
-      <p class="profile__intro boot">
+    <div class="profile__identity">
+      <Screen class="profile__screen">
+        <div class="profile__readout">
+          <p class="profile__place"><Led /> online</p>
+          <span>{site.location.toLowerCase()}</span>
+        </div>
+        <h1 class="profile__name" id="profile-title">{site.name}</h1>
+        <p class="profile__role">{site.role.toLowerCase()}</p>
+        <svg class="profile__signal" viewBox="0 0 640 30" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path d="M0 23H640" stroke="currentColor" opacity=".25" stroke-dasharray="2 6" />
+          <path d="M0 23H316L328 17H370L382 23H436L448 10H488L500 23H550L562 3H604L616 23H640"
+            stroke="currentColor" vector-effect="non-scaling-stroke" />
+        </svg>
+      </Screen>
+
+      <p class="profile__intro">
         I'm a hands-on engineer who designs and ships products that hold up at scale. Some start as a rough
         idea; others make an existing system faster, cheaper or easier to run. Lately that means browser
         automation for AI agents and load testing on Azure.
       </p>
-      <p class="profile__intro boot">Off the clock, I read and play video games.</p>
-      <p class="profile__place boot">{site.location.toLowerCase()} <Led blink /> online</p>
-    </Screen>
+      <p class="profile__aside">Off the clock, I read and play video games.</p>
+    </div>
 
-    <div class="profile__panel">
-      <ul class="profile__status" aria-label="Right now">
+    <div class="profile__keys">
+      <Key href="/work/" color="orange" glyph="→" size="lg">view my work</Key>
+      <Key href="/writing/" color="white" glyph="▶" size="lg">read my writing</Key>
+      <Key href={link("GitHub")} color="black" glyph="↗" size="lg">github</Key>
+      <Key href={link("LinkedIn")} color="blue" glyph="↗" size="lg">linkedin</Key>
+    </div>
+
+    <div class="profile__panel well">
+      <p class="silk" id="profile-status">right now</p>
+      <ul class="profile__status" aria-labelledby="profile-status">
         {
           statuses.map((status) => (
             <li>
@@ -59,68 +78,97 @@ const link = (label: string) => socialLinks.find((item) => item.label === label)
       </div>
     </div>
   </div>
-
-  <div class="profile__keys">
-    <Key href="/writing/" color="orange" glyph="▶" size="lg">read my writing</Key>
-    <Key href={link("GitHub")} color="black" size="lg">github</Key>
-    <Key href={link("LinkedIn")} color="blue" size="lg">linkedin</Key>
-  </div>
 </Unit>
 
 <style>
   .profile__layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
-    gap: var(--space-6);
-    align-items: start;
+    grid-template-columns: minmax(0, 1.65fr) minmax(19rem, 1fr);
+    grid-template-areas: "identity panel" "keys panel";
+    gap: var(--space-4) clamp(var(--space-5), 3vw, var(--space-6));
   }
 
-  .profile__screen :global(.screen__glass) {
+  .profile__identity {
+    grid-area: identity;
     display: grid;
-    gap: var(--space-3);
-    min-height: 100%;
-    padding: var(--space-5) var(--space-6) var(--space-6);
+    gap: var(--space-2);
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  .profile__identity :global(.profile__screen .screen__glass) {
+    display: grid;
+    gap: var(--space-2);
+    padding: clamp(var(--space-3), 2.2vw, var(--space-5));
+    background:
+      radial-gradient(ellipse at 80% 130%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 65%),
+      var(--screen-bg);
+  }
+
+  .profile__readout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--screen-off);
+    color: var(--screen-dim);
+    font-size: var(--text-sm);
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
   }
 
   .profile__name {
-    font-size: var(--text-display);
+    margin-top: var(--space-2);
+    font-size: clamp(2rem, 11.6cqi, 5.15rem);
     font-weight: 900;
     line-height: 0.9;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.04em;
     color: var(--accent);
     text-transform: lowercase;
   }
 
   .profile__role {
-    font-size: var(--text-lg);
+    font-size: clamp(var(--text-sm), 1.6vw, var(--text-lg));
     font-weight: 800;
   }
 
+  .profile__signal {
+    width: 100%;
+    height: clamp(0.875rem, 3.8cqi, 1.625rem);
+    color: var(--accent);
+    animation: signal-start 770ms var(--ease-out) both;
+  }
+
+  .profile__intro,
+  .profile__aside {
+    max-width: 62ch;
+    color: var(--ink-soft);
+  }
+
   .profile__intro {
-    max-width: 44ch;
-    font-family: var(--font-body);
-    font-weight: 500;
-    font-size: var(--text-md);
-    color: var(--screen-ink);
+    margin-top: var(--space-3);
   }
 
   .profile__place {
-    margin-top: var(--space-2);
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    color: var(--screen-dim);
-    font-size: var(--text-sm);
   }
 
   .profile__panel {
+    grid-area: panel;
     display: grid;
-    gap: var(--space-5);
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-4);
   }
 
   .profile__status {
     display: grid;
-    gap: var(--space-3);
+    grid-auto-rows: 1fr;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -128,58 +176,122 @@ const link = (label: string) => socialLinks.find((item) => item.label === label)
 
   .profile__status li {
     display: grid;
-    grid-template-columns: auto 4.5rem 1fr;
+    grid-template-columns: auto 4.15rem minmax(0, 1fr);
     align-items: center;
     gap: var(--space-2);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--chassis-groove);
     font-size: var(--text-sm);
     font-weight: 600;
   }
 
+  .profile__status li > :first-child {
+    align-self: center;
+  }
+
   .profile__status a {
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--ink-soft);
     text-underline-offset: 3px;
   }
 
   .profile__controls {
+    --knob-radius: 2.6rem;
+    --knob-size: 3.15rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding-top: var(--space-4);
+    justify-content: space-evenly;
+    gap: var(--space-1);
+    align-self: end;
+    padding-top: var(--space-3);
     border-top: 1px solid var(--chassis-groove);
   }
 
   .profile__switches {
     display: grid;
-    gap: var(--space-4);
     justify-items: start;
   }
 
+  .profile__switches :global(.switch) {
+    min-height: 2.75rem;
+    gap: var(--space-1);
+  }
+
   .profile__keys {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    margin-top: var(--space-6);
+    grid-area: keys;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1.45fr)) repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding-bottom: 5px;
   }
 
-  /* Power-on: lines light up one after another, once. */
-  .boot {
-    animation: boot 520ms var(--ease-out) both;
+  .profile__keys > :global(.key) {
+    min-width: 0;
+    min-height: 2.75rem;
+    grid-template: auto / minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    align-items: center;
+    font-size: var(--text-sm);
   }
-  .boot:nth-child(2) { animation-delay: 160ms; }
-  .boot:nth-child(3) { animation-delay: 300ms; }
-  .boot:nth-child(4) { animation-delay: 440ms; }
-  .boot:nth-child(5) { animation-delay: 580ms; }
 
-  @keyframes boot {
-    0% { opacity: 0; clip-path: inset(0 100% 0 0); }
-    30% { opacity: 1; }
-    100% { opacity: 1; clip-path: inset(0 0 0 0); }
+  @keyframes signal-start {
+    from { clip-path: inset(0 80% 0 0); }
+    to { clip-path: inset(0); }
   }
 
   @media (max-width: 52rem) {
     .profile__layout {
       grid-template-columns: 1fr;
+      grid-template-areas: "identity" "keys" "panel";
+      gap: var(--space-4);
+    }
+
+    .profile__panel {
+      padding-inline: var(--space-3);
+    }
+
+    .profile__status {
+      grid-auto-rows: auto;
+    }
+
+    .profile__status li {
+      padding-block: var(--space-2);
+    }
+  }
+
+  @media (38rem < width <= 52rem) {
+    .profile__panel {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr;
+      column-gap: var(--space-4);
+    }
+
+    .profile__controls {
+      grid-area: 1 / 2 / span 2;
+      align-self: stretch;
+      border-top: 0;
+      border-inline-start: 1px solid var(--chassis-groove);
+      padding: 0 0 0 var(--space-4);
+    }
+  }
+
+  @media (max-width: 35rem) {
+    .profile__keys {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-3);
+    }
+
+    .profile__keys > :global(.key) {
+      padding-inline: var(--space-2);
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .profile__controls {
+      --knob-radius: 2.2rem;
+      --knob-size: 2.35rem;
+      justify-content: space-around;
     }
   }
 </style>

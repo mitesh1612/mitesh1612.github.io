@@ -32,6 +32,8 @@
   --radius-screen: 10px;
   --radius-key: 9px;
   --page-width: 72rem;
+  --page-gap: clamp(var(--space-3), 2vw, var(--space-5));
+  --unit-gutter: clamp(var(--space-4), 3vw, var(--space-6));
 
   /* Keycap colors (same in both finishes, like real plastic) */
   --key-orange: #ff5a1f;
@@ -105,6 +107,7 @@
 :root {
   color-scheme: light;
   --desk: #c9c9c3;
+  --desk-light: rgb(255 255 255 / 0.32);
   --chassis: #dededa;
   --chassis-hi: #f1f1ed;
   --chassis-lo: #b4b4ae;
@@ -112,6 +115,8 @@
   --ink: #151515;
   --ink-soft: #4b4b47;
   --screw: #9d9d97;
+  --panel-recess: #d3d3ce;
+  --panel-shadow: rgb(0 0 0 / 0.13);
   --shadow-unit: 0 1px 0 var(--chassis-hi) inset, 0 -1px 0 rgb(0 0 0 / 0.08) inset,
     0 18px 30px -18px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.12);
 }
@@ -119,6 +124,7 @@
 :root[data-finish="black"] {
   color-scheme: dark;
   --desk: #0f0f0f;
+  --desk-light: rgb(255 255 255 / 0.065);
   --chassis: #222221;
   --chassis-hi: #333331;
   --chassis-lo: #141413;
@@ -126,6 +132,8 @@
   --ink: #ebebe6;
   --ink-soft: #a7a7a0;
   --screw: #4a4a47;
+  --panel-recess: #1b1b1a;
+  --panel-shadow: rgb(0 0 0 / 0.45);
   --shadow-unit: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 -1px 0 rgb(0 0 0 / 0.5) inset,
     0 18px 34px -16px rgb(0 0 0 / 0.9), 0 2px 4px rgb(0 0 0 / 0.5);
 }

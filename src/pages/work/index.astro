@@ -15,7 +15,7 @@ const groups = [
 
 <Base title="Work" description="Things Mitesh Shah has designed and built, at work and on his own.">
   <Unit model="WK–02" title="Work" level={1}>
-    <p class="intro">
+    <p class="unit-intro">
       Things I've designed, built and shipped: some new products, some big improvements to systems that
       already existed.
     </p>
@@ -38,12 +38,6 @@ const groups = [
 </Base>
 
 <style>
-  .intro {
-    max-width: 60ch;
-    margin-bottom: var(--space-6);
-    font-size: var(--text-lg);
-  }
-
   .group + .group {
     margin-top: var(--space-7);
   }
@@ -54,9 +48,7 @@ const groups = [
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-1) var(--space-4);
-    margin-bottom: var(--space-5);
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--chassis-groove);
+    margin-bottom: var(--space-3);
   }
 
   .group__title {
@@ -74,11 +66,17 @@ const groups = [
 
   .modules {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-    gap: var(--space-5);
+    gap: var(--space-3);
   }
 
-  .modules > :global(.module--large) {
-    grid-column: 1 / -1;
+  @media (min-width: 44rem) {
+    .modules {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .modules > :global(.module--large),
+    .modules > :global(.module:last-child:nth-child(even)) {
+      grid-column: 1 / -1;
+    }
   }
 </style>

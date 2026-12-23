@@ -47,7 +47,7 @@ const style = {
 
 <style>
   .case {
-    --mm: var(--case-mm);
+    --mm: var(--shelf-case-mm, var(--case-mm));
     position: relative;
     width: calc(var(--w) * var(--mm));
     height: calc(var(--h) * var(--mm));

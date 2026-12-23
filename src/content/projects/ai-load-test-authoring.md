@@ -2,6 +2,7 @@
 title: AI-assisted load test authoring
 model: LT–AI
 summary: Record a browser session, get a working load test, refined by AI.
+org: Microsoft
 stack: [Microsoft Foundry, LLM evaluation, Load testing]
 stats:
   - { value: "100", unit: "+", label: subscriptions }

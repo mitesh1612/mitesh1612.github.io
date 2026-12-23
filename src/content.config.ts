@@ -13,6 +13,8 @@ const projects = defineCollection({
     /** Short model tag printed on the module, e.g. "PW–MCP". */
     model: z.string().max(8),
     summary: z.string(),
+    /** Company the project was built at, e.g. "Microsoft". Leave it out for side projects. */
+    org: z.string().optional(),
     stack: z.array(z.string()).default([]),
     /** Up to three numbers shown on seven-segment displays. Digits, dots and dashes only. */
     stats: z

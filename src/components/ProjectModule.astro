@@ -2,6 +2,7 @@
 /** A project shown as a plug-in module: color strip, model tag, numbers. */
 import type { CollectionEntry } from "astro:content";
 import SevenSeg from "./SevenSeg.astro";
+import { projectOrigin } from "@/lib/content";
 
 type Props = {
   project: CollectionEntry<"projects">;
@@ -14,7 +15,10 @@ const { title, model, summary, stats, stack, color } = project.data;
 ---
 
 <article class:list={["module", `module--${size}`]} style={{ "--strip": `var(--key-${color})` }}>
-  <p class="module__model">{model}</p>
+  <p class="module__head">
+    <span class="module__model">{model}</span>
+    <span class="module__origin">{projectOrigin(project)}</span>
+  </p>
   <h3 class="module__title">
     <a href={`/work/${project.id}/`}>{title}</a>
   </h3>
@@ -75,10 +79,31 @@ const { title, model, summary, stats, stack, color } = project.data;
     padding: var(--space-6);
   }
 
+  .module__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    padding-right: var(--space-5);
+  }
+
   .module__model {
     font-family: var(--font-dot);
     font-weight: 800;
     font-size: var(--text-sm);
+  }
+
+  /* Printed tag saying where it was built. */
+  .module__origin {
+    padding: 1px var(--space-2);
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    color: var(--ink-soft);
+    font-size: var(--text-xs);
+    font-stretch: var(--stretch-wide);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
   }
 
   .module__title {

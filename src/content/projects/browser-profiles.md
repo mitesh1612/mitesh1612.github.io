@@ -2,6 +2,7 @@
 title: Browser Profiles
 model: BR–PRF
 summary: Save a browser's state once and reuse it across many sessions.
+org: Microsoft
 stack: [Playwright, Browser state]
 color: white
 order: 4

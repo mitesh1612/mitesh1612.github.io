@@ -2,6 +2,7 @@
 title: Zero-touch deployments
 model: DP–19
 summary: Rebuilt how Azure Load Testing ships, from build to every region.
+org: Microsoft
 stack: [Azure DevOps, CI/CD, Canary releases]
 stats:
   - { value: "19", label: "regions, up from 11" }

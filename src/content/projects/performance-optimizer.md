@@ -2,6 +2,7 @@
 title: Performance Optimizer
 model: PF–OPT
 summary: Runs load tests across app configurations and recommends the cheapest one that keeps up.
+org: Microsoft
 stack: [Azure Functions, App Service, Load testing]
 color: yellow
 featured: true

@@ -5,7 +5,7 @@ import Base from "@/layouts/Base.astro";
 import Unit from "@/components/Unit.astro";
 import Key from "@/components/Key.astro";
 import SevenSeg from "@/components/SevenSeg.astro";
-import { getProjects } from "@/lib/content";
+import { getProjects, projectOrigin } from "@/lib/content";
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
@@ -39,6 +39,8 @@ const { Content } = await render(project);
           )
         }
         <dl>
+          <dt class="silk">built</dt>
+          <dd>{projectOrigin(project)}</dd>
           <dt class="silk">stack</dt>
           <dd>{stack.join(", ")}</dd>
         </dl>
@@ -114,7 +116,7 @@ const { Content } = await render(project);
   }
 
   .case-study__specs dd {
-    margin: 0;
+    margin: 0 0 var(--space-2);
     font-weight: 600;
   }
 

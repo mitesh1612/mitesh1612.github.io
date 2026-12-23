@@ -1,9 +1,25 @@
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 import { bookStatuses } from "@/data/books";
+
+type Project = CollectionEntry<"projects">;
 
 export async function getProjects() {
   const projects = await getCollection("projects");
   return projects.sort((a, b) => a.data.order - b.data.order);
+}
+
+/** "at Microsoft" for job work, "side project" for everything else. */
+export function projectOrigin(project: Project) {
+  return project.data.org ? `at ${project.data.org}` : "side project";
+}
+
+/** Job work and side projects, each in `order`. */
+export async function getProjectGroups() {
+  const projects = await getProjects();
+  return {
+    job: projects.filter((project) => project.data.org),
+    side: projects.filter((project) => !project.data.org),
+  };
 }
 
 export async function getFeaturedProjects() {

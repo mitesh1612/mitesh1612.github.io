@@ -2,6 +2,7 @@
 title: Playwright Remote MCP
 model: PW–MCP
 summary: A remote MCP server that lets AI agents drive real cloud browsers.
+org: Microsoft
 stack: [C#, Orleans, Playwright, MCP]
 stats:
   - { value: "200", unit: "K", label: browser sessions }

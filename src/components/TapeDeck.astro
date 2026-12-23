@@ -19,14 +19,58 @@ const trackNumber = (index: number) => `${index < 3 ? "a" : "b"}${(index % 3) + 
 
 <div class="deck">
   <div class="cassette" aria-hidden="true">
+    <svg class="cassette__body" viewBox="0 0 1004 638">
+      <defs>
+        <clipPath id="cassette-window">
+          <rect x="232" y="232" width="540" height="136" rx="68" />
+        </clipPath>
+      </defs>
+      <rect class="shell" x="2" y="2" width="1000" height="634" rx="34" />
+      <rect class="label" x="70" y="56" width="864" height="404" rx="14" />
+      <rect class="label__band" x="70" y="206" width="864" height="188" />
+      <rect class="window" x="232" y="232" width="540" height="136" rx="68" />
+      <g clip-path="url(#cassette-window)">
+        <circle class="tape" cx="289.5" cy="300" r="132" />
+        <circle class="tape" cx="714.5" cy="300" r="64" />
+      </g>
+      {
+        [289.5, 714.5].map((cx) => (
+          <g transform={`translate(${cx} 300)`}>
+            <g class="reel">
+              <circle class="hub" r="44" />
+              <circle class="hub__hole" r="28" />
+              {[0, 60, 120, 180, 240, 300].map((angle) => (
+                <rect class="hub" x="-6" y="-30" width="12" height="14" transform={`rotate(${angle})`} />
+              ))}
+            </g>
+          </g>
+        ))
+      }
+      <rect class="window__rim" x="232" y="232" width="540" height="136" rx="68" />
+      <path class="head" d="M196 636 L248 498 H756 L808 636 Z" />
+      <circle class="hole" cx="318" cy="584" r="17" />
+      <circle class="hole" cx="686" cy="584" r="17" />
+      <circle class="hole" cx="396" cy="604" r="9" />
+      <circle class="hole" cx="608" cy="604" r="9" />
+      <rect class="hole" x="462" y="548" width="80" height="36" rx="6" />
+      {
+        [
+          [38, 38],
+          [966, 38],
+          [38, 600],
+          [966, 600],
+          [502, 616],
+        ].map(([cx, cy]) => <circle class="screw" cx={cx} cy={cy} r="11" />)
+      }
+    </svg>
     <div class="cassette__label">
-      <span class="cassette__side">a</span>
+      <span class="cassette__side">A</span>
       <span class="cassette__title">{latest?.title}</span>
     </div>
-    <div class="cassette__window">
-      <span class="reel reel--full"></span>
-      <span class="reel"></span>
-    </div>
+    <p class="cassette__print">
+      <span>tx–03</span>
+      <span>side a · latest post</span>
+    </p>
   </div>
 
   <div class="deck__side">
@@ -59,77 +103,68 @@ const trackNumber = (index: number) => `${index < 3 ? "a" : "b"}${(index % 3) + 
     align-items: start;
   }
 
+  /* Drawn at a compact cassette's real size: 100.4 × 63.8 mm. */
   .cassette {
     position: relative;
-    aspect-ratio: 1.6;
-    padding: 9% 7% 0;
-    border-radius: 12px;
-    background:
-      radial-gradient(circle at 5% 7%, var(--screw) 2px, transparent 3px),
-      radial-gradient(circle at 95% 7%, var(--screw) 2px, transparent 3px),
-      linear-gradient(180deg, #34332f, #1d1c1a);
-    box-shadow: var(--shadow-unit);
+    filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.35));
   }
 
-  .cassette__label {
-    position: relative;
-    height: 74%;
-    padding: 3% 5%;
-    border-radius: 6px;
-    background: linear-gradient(180deg, var(--key-white) 0 44%, var(--accent) 44%);
-    color: #151515;
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
+  .cassette__body {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
-  .cassette__side {
-    font-family: var(--font-dot);
-    font-weight: 900;
-    font-size: var(--text-lg);
-    line-height: 1;
+  .shell {
+    fill: #2a2926;
+    stroke: rgb(255 255 255 / 0.08);
+    stroke-width: 3;
   }
 
-  .cassette__title {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    line-height: 1.3;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .head {
+    fill: #34332f;
+    stroke: rgb(0 0 0 / 0.35);
+    stroke-width: 3;
   }
 
-  .cassette__window {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    translate: -50% 0;
-    width: 62%;
-    height: 30%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 6%;
-    border-radius: 999px;
-    background: #121210;
-    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.8);
+  .hole,
+  .hub__hole,
+  .window {
+    fill: #121210;
+  }
+
+  .screw {
+    fill: #6f6e68;
+    stroke: #1b1a18;
+    stroke-width: 3;
+  }
+
+  .label {
+    fill: var(--key-white);
+  }
+
+  .label__band {
+    fill: var(--accent);
+  }
+
+  .window__rim {
+    fill: none;
+    stroke: #0b0b0a;
+    stroke-width: 8;
+  }
+
+  .tape {
+    fill: #4a3426;
+  }
+
+  .hub {
+    fill: #ecebe6;
   }
 
   .reel {
-    --tape: 0px;
-    width: 26%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle, #121210 22%, transparent 23%),
-      repeating-conic-gradient(var(--key-white) 0 14deg, transparent 14deg 60deg);
-    box-shadow: 0 0 0 var(--tape) #4a3426;
+    transform-box: fill-box;
+    transform-origin: center;
     animation: spin 2.4s linear infinite paused;
-  }
-
-  .reel--full {
-    --tape: 6px;
   }
 
   .deck:hover .reel,
@@ -138,7 +173,62 @@ const trackNumber = (index: number) => `${index < 3 ? "a" : "b"}${(index % 3) + 
   }
 
   @keyframes spin {
-    to { rotate: -360deg; }
+    to { transform: rotate(-360deg); }
+  }
+
+  /* Sits on the white top of the label (56–206 of the 638 tall drawing). */
+  .cassette__label {
+    position: absolute;
+    top: 11%;
+    left: 9.5%;
+    right: 9.5%;
+    height: 19%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: #151515;
+  }
+
+  .cassette__side {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: #151515;
+    color: var(--key-white);
+    font-size: var(--text-md);
+    font-stretch: var(--stretch-wide);
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  /* Printed on the white strip under the window (394–460 of 638). */
+  .cassette__print {
+    position: absolute;
+    top: 63%;
+    left: 9.5%;
+    right: 9.5%;
+    height: 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #4b4b47;
+    font-size: var(--text-xs);
+    font-stretch: var(--stretch-wide);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .cassette__title {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .deck__side {

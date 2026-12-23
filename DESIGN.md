@@ -34,7 +34,8 @@ All colors live in `src/styles/tokens.css`. Use the tokens, never raw hex values
 | `SevenSeg` | Numbers on a seven-segment display. |
 | `Led` | Status light. |
 | `Shelf` + `ShelfSlot` | Objects standing on full-width ledges, with an optional filter knob. Used by the game case and the bookshelf. |
-| `GameCase` | A retail case at its real proportions per platform; the disc or cartridge slides out on hover. |
+| `GameCase` | The front of a retail case at its real size per platform: plastic rim, the platform's header band (white PS5, black Xbox Series X, red Nintendo Switch), then the box art. The disc or cartridge slides out on hover. |
+| `TapeDeck` | Latest posts as a cassette (SVG at real compact-cassette size) and a track list. The reels turn on hover. |
 | `BookSpine` | A book spine-out; thickness from page count and title length. |
 
 ## Rules

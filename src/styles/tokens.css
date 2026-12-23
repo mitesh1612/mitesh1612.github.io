@@ -46,16 +46,20 @@
   --screen-dim: #8b9088;
   --screen-off: #262825;
 
-  /* Game cases: shell is the plastic, band is the printed strip on the insert.
-     Band text is white, so bands stay dark enough for 4.5:1. */
+  /* Game cases: shell is the plastic, band is the platform header printed
+     across the top of the cover, ink is its text. Pairs pass 4.5:1. */
   --case-ps5-shell: #2253c4;
-  --case-ps5-band: #1446b8;
+  --case-ps5-band: #f4f4f1;
+  --case-ps5-ink: #0b0b0b;
   --case-xbox-shell: #18891d;
   --case-xbox-band: #111111;
+  --case-xbox-ink: #ffffff;
   --case-switch-shell: #d8101c;
   --case-switch-band: #c4000f;
+  --case-switch-ink: #ffffff;
   --case-pc-shell: #161616;
   --case-pc-band: #2b2d31;
+  --case-pc-ink: #ffffff;
   /* Size of one millimetre of a real case on screen. */
   --case-mm: clamp(0.95px, 0.78px + 0.05vw, 1.2px);
 

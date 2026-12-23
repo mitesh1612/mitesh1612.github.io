@@ -14,7 +14,7 @@ const notes = await Promise.all(
 
 <Base title="Game case" description="Games Mitesh Shah is playing and has played.">
   <Unit model="GC–04" title="Game case" level={1}>
-    <p class="intro">What I'm playing, what I finished, and what's waiting. Turn the knob to pick a platform.</p>
+    <p class="unit-intro">What I'm playing, what I finished, and what's waiting. <span class="js-only">Turn the knob to pick a platform.</span></p>
     <GameShelf games={games} filterable />
 
     {
@@ -40,21 +40,16 @@ const notes = await Promise.all(
 </Base>
 
 <style>
-  .intro {
-    max-width: 60ch;
-    margin-bottom: var(--space-6);
-    font-size: var(--text-lg);
-  }
-
   .notes {
-    margin-top: var(--space-7);
-    max-width: 68ch;
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--chassis-groove);
   }
 
   .notes dl {
     display: grid;
-    gap: var(--space-4);
-    margin: var(--space-3) 0 0;
+    gap: var(--space-5);
+    margin: var(--space-4) 0 0;
   }
 
   .note dt {
@@ -64,5 +59,11 @@ const notes = await Promise.all(
   .note dd {
     margin: var(--space-1) 0 0;
     color: var(--ink-soft);
+  }
+
+  @media (min-width: 46rem) {
+    .notes dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>

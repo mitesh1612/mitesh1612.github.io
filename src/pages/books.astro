@@ -9,15 +9,7 @@ const books = await getBooks();
 
 <Base title="Bookshelf" description="Books Mitesh Shah is reading, has read, and wants to read next.">
   <Unit model="BK–05" title="Bookshelf" level={1}>
-    <p class="intro">What I'm reading, what I finished, and what's next. Turn the knob to sort the shelf.</p>
+    <p class="unit-intro">What I'm reading, what I finished, and what's next. <span class="js-only">Turn the knob to sort the shelf.</span></p>
     <BookShelf books={books} filterable />
   </Unit>
 </Base>
-
-<style>
-  .intro {
-    max-width: 60ch;
-    margin-bottom: var(--space-6);
-    font-size: var(--text-lg);
-  }
-</style>

@@ -49,9 +49,9 @@ const statuses = [
 
   <Unit id="work" model="WK–02" title="latest work">
     <div class="work">
-      {projects.map((project) => <ProjectModule project={project} />)}
+      {projects.map((project, index) => <ProjectModule project={project} size={index === 0 ? "large" : "compact"} />)}
     </div>
-    <Key href="/work/" color="yellow" class="work__all">all work</Key>
+    <Key href="/work/" color="yellow" glyph="→" class="work__all">all work</Key>
   </Unit>
 
   <Unit id="writing" model="TX–03" title="writing">
@@ -65,7 +65,7 @@ const statuses = [
         <GameShelf games={offTheClock.games.items} stickers={false} />
         <Key href="/games/" color="blue" glyph="→">open the game case</Key>
       </section>
-      <section class="off__slot" aria-labelledby="off-books">
+      <section class="off__slot off__slot--books" aria-labelledby="off-books">
         <h3 id="off-books" class="silk off__title">{offTheClock.books.title}</h3>
         <BookShelf books={offTheClock.books.items} />
         <Key href="/books/" color="yellow" glyph="→">browse the bookshelf</Key>
@@ -79,11 +79,19 @@ const statuses = [
 </Base>
 
 <style>
-  /* The three newest projects side by side, as equal modules. */
   .work {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: var(--space-5);
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 40rem) {
+    .work {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .work > :global(.module--large) {
+      grid-column: 1 / -1;
+    }
   }
 
   .work + :global(.work__all) {
@@ -94,14 +102,14 @@ const statuses = [
   .off {
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: var(--space-6) var(--space-7);
+    gap: var(--space-5) var(--space-6);
   }
 
   .off__slot {
     display: grid;
-    align-content: start;
+    grid-template-rows: auto 1fr auto;
     justify-items: start;
-    gap: var(--space-5);
+    gap: var(--space-4);
   }
 
   .off__slot > :global(.shelf) {
@@ -109,12 +117,14 @@ const statuses = [
   }
 
   .off__slot--games {
-    padding-right: var(--space-7);
-    border-right: 1px solid var(--chassis-groove);
+    padding-inline-end: var(--space-6);
+    border-inline-end: 1px solid var(--chassis-groove);
   }
 
-  .off__title {
-    font-size: var(--text-sm);
+  @media (min-width: 52.01rem) {
+    .off__slot--books {
+      --shelf-caption-height: 3.75rem;
+    }
   }
 
   @media (max-width: 52rem) {
@@ -123,8 +133,8 @@ const statuses = [
     }
 
     .off__slot--games {
-      padding: 0 0 var(--space-6);
-      border-right: 0;
+      padding: 0 0 var(--space-5);
+      border-inline-end: 0;
       border-bottom: 1px solid var(--chassis-groove);
     }
   }

@@ -57,9 +57,10 @@ const person = {
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <div class="page">
       <Nav />
-      <main class="page__main">
+      <main class="page__main" id="main" tabindex="-1">
         <slot />
       </main>
       <SpecPlate />
@@ -73,6 +74,8 @@ const person = {
 <style>
   .page__main {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--page-gap);
   }
+
+  .page__main:focus { outline: none; box-shadow: none; }
 </style>

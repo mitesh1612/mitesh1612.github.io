@@ -4,16 +4,14 @@
  * slot is printed under it. Use inside Shelf only.
  */
 type Props = {
-  /** Value the shelf's knob matches. Omit to keep the item visible for every filter. */
+  /** Value the shelf's knob matches. */
   filter?: string;
-  /** Ornament with no content, such as a bookend. Hidden from screen readers. */
-  decorative?: boolean;
 };
 
-const { filter, decorative = false } = Astro.props;
+const { filter } = Astro.props;
 ---
 
-<li class="slot" data-filter={filter} aria-hidden={decorative ? "true" : undefined}>
+<li class="slot" data-filter={filter}>
   <div class="slot__object">
     <slot />
   </div>

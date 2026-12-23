@@ -22,10 +22,10 @@ type Props = {
   captionHeight?: string;
 };
 
-const { noun, total, filter, summary, gap = "var(--space-5)", captionHeight = "0px" } = Astro.props;
+const { noun, total, filter, summary, gap = "var(--space-5)", captionHeight = "var(--shelf-caption-height, 0px)" } = Astro.props;
 ---
 
-<filter-shelf class="shelf" data-one={noun.one} data-many={noun.many}>
+<filter-shelf class:list={["shelf", { "shelf--filterable well": filter }]} data-one={noun.one} data-many={noun.many}>
   {
     filter && (
       <div class="shelf__controls js-only">
@@ -40,8 +40,13 @@ const { noun, total, filter, summary, gap = "var(--space-5)", captionHeight = "0
     )
   }
 
-  <ul class="shelf__items" role="list" style={{ "--shelf-gap": gap, "--caption-height": captionHeight }}>
+  <ul class:list={["shelf__items", { well: !filter }]} role="list" style={{ "--shelf-gap": gap, "--caption-height": captionHeight }}>
     <slot />
+    {filter && (
+      <li class="shelf__empty">
+        <p>{total ? <>Turn the {filter.label} knob to see more.</> : <>No {noun.many} on this shelf yet.</>}</p>
+      </li>
+    )}
   </ul>
 </filter-shelf>
 
@@ -59,6 +64,7 @@ const { noun, total, filter, summary, gap = "var(--space-5)", captionHeight = "0
 
     private onKnobChange = (event: Event) => {
       const { value, label } = (event as CustomEvent<{ value: string; label: string }>).detail;
+      this.toggleAttribute("data-filtered", value !== "all");
       let visible = 0;
 
       for (const item of this.querySelectorAll<HTMLElement>("li[data-filter]")) {
@@ -79,24 +85,54 @@ const { noun, total, filter, summary, gap = "var(--space-5)", captionHeight = "0
   .shelf {
     --ledge: 12px;
     display: grid;
-    gap: var(--space-6);
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .shelf--filterable {
+    gap: 0;
   }
 
   .shelf__controls {
+    --knob-radius: 3rem;
+    --knob-label: 3.75rem;
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: var(--space-6);
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--chassis-groove);
+    background: linear-gradient(165deg, var(--chassis), transparent);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
   }
 
-  .shelf__count {
-    min-width: 14rem;
-    font-size: var(--text-lg);
+  .shelf__controls :global(.shelf__count) {
+    min-width: 0;
+    margin: var(--space-1);
+  }
+
+  .shelf__controls :global(.shelf__count .screen__glass) {
+    padding: var(--space-3);
+    font-size: var(--text-md);
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  [data-shelf-status] {
+    color: var(--accent);
+    overflow-wrap: anywhere;
   }
 
   .shelf__dim {
+    margin-top: var(--space-1);
     color: var(--screen-dim);
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
+  }
+
+  .shelf[data-filtered] .shelf__dim {
+    visibility: hidden;
   }
 
   /*
@@ -107,10 +143,74 @@ const { noun, total, filter, summary, gap = "var(--space-5)", captionHeight = "0
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
+    align-content: end;
+    justify-content: center;
     gap: var(--space-5) var(--shelf-gap);
     margin: 0;
-    padding: var(--space-6) 0 0;
+    padding: var(--space-6) var(--space-2) var(--space-3);
     list-style: none;
     overflow-x: clip;
+    container-type: inline-size;
+    --shelf-case-mm: clamp(0.8px, 0.15cqi, var(--case-mm));
+  }
+
+  .shelf--filterable .shelf__items {
+    min-height: 16.5rem;
+  }
+
+  .shelf__empty {
+    flex: 1 1 100%;
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    min-height: 11rem;
+    padding: var(--space-4);
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  .shelf__items:has(> li[data-filter]:not([hidden])) > .shelf__empty {
+    display: none;
+  }
+
+  @media (min-width: 58rem) {
+    :global(html[data-js]) .shelf--filterable {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+
+    .shelf__controls {
+      align-content: center;
+      border-block-end: 0;
+      border-inline-end: 1px solid var(--chassis-groove);
+      border-start-end-radius: 0;
+      border-end-start-radius: inherit;
+    }
+
+    .shelf__controls :global(.shelf__count) {
+      flex-basis: 100%;
+    }
+  }
+
+  @media (max-width: 38rem) {
+    .shelf__items {
+      --shelf-case-mm: clamp(0.8px, calc((100cqi - var(--shelf-gap)) / 283), var(--case-mm));
+    }
+
+    .shelf__controls {
+      --knob-radius: 2.2rem;
+      --knob-size: 2.4rem;
+      gap: var(--space-2) var(--space-3);
+      padding: var(--space-2) var(--space-3) var(--space-3);
+    }
+
+    .shelf__controls :global(.shelf__count) {
+      flex: 1 1 9rem;
+    }
+
+    .shelf__controls :global(.shelf__count .screen__glass) {
+      padding: var(--space-2);
+      font-size: var(--text-sm);
+      line-height: 1.35;
+    }
   }
 </style>

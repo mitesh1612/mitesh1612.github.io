@@ -3,12 +3,13 @@ title: Zero-touch deployments
 model: DP–19
 summary: Rebuilt how Azure Load Testing ships, from build to every region.
 org: Microsoft
+started: "2023-01"
+ended: "2023-12"
 stack: [Azure DevOps, CI/CD, Canary releases]
 stats:
   - { value: "19", label: "regions, up from 11" }
   - { value: "53", unit: "%", label: faster CI builds }
 color: black
-order: 5
 ---
 
 ## The problem

@@ -6,33 +6,43 @@ import { bookStatuses, clothIds } from "./data/books";
 
 const keyColor = z.enum(["orange", "blue", "yellow", "white", "black"]);
 
+/** A month as "YYYY-MM". Quote it in YAML, e.g. started: "2025-06". */
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use "YYYY-MM", e.g. "2025-06"');
+
 const projects = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
-  schema: z.object({
-    title: z.string(),
-    /** Short model tag printed on the module, e.g. "PW–MCP". */
-    model: z.string().max(8),
-    summary: z.string(),
-    /** Company the project was built at, e.g. "Microsoft". Leave it out for side projects. */
-    org: z.string().optional(),
-    stack: z.array(z.string()).default([]),
-    /** Up to three numbers shown on seven-segment displays. Digits, dots and dashes only. */
-    stats: z
-      .array(
-        z.object({
-          value: z.string().regex(/^[0-9.\-]+$/),
-          unit: z.string().optional(),
-          label: z.string(),
-        }),
-      )
-      .max(3)
-      .default([]),
-    links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
-    color: keyColor.default("orange"),
-    featured: z.boolean().default(false),
-    /** Lower numbers come first. */
-    order: z.number().default(100),
-  }),
+  schema: z
+    .object({
+      title: z.string(),
+      /** Short model tag printed on the module, e.g. "PW–MCP". */
+      model: z.string().max(8),
+      summary: z.string(),
+      /** Company the project was built at, e.g. "Microsoft". Leave it out for side projects. */
+      org: z.string().optional(),
+      /** When work started. Projects are sorted by date, newest first. */
+      started: month,
+      /** When it shipped or wrapped up. Leave it out while it's ongoing. */
+      ended: month.optional(),
+      stack: z.array(z.string()).default([]),
+      /** Up to three numbers shown on seven-segment displays. Digits, dots and dashes only. */
+      stats: z
+        .array(
+          z.object({
+            value: z.string().regex(/^[0-9.\-]+$/),
+            unit: z.string().optional(),
+            label: z.string(),
+          }),
+        )
+        .max(3)
+        .default([]),
+      links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
+      color: keyColor.default("orange"),
+    })
+    // "YYYY-MM" strings compare correctly as text.
+    .refine((project) => !project.ended || project.ended >= project.started, {
+      message: "ended must not be before started",
+      path: ["ended"],
+    }),
 });
 
 const games = defineCollection({

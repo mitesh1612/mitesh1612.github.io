@@ -3,10 +3,10 @@ title: Performance Optimizer
 model: PF–OPT
 summary: Runs load tests across app configurations and recommends the cheapest one that keeps up.
 org: Microsoft
+started: "2023-10"
+ended: "2024-07"
 stack: [Azure Functions, App Service, Load testing]
 color: yellow
-featured: true
-order: 3
 ---
 
 ## The problem

@@ -2,7 +2,7 @@
 /** A project shown as a plug-in module: color strip, model tag, numbers. */
 import type { CollectionEntry } from "astro:content";
 import SevenSeg from "./SevenSeg.astro";
-import { projectOrigin } from "@/lib/content";
+import { projectOrigin, projectTimeframe } from "@/lib/content";
 
 type Props = {
   project: CollectionEntry<"projects">;
@@ -18,6 +18,7 @@ const { title, model, summary, stats, stack, color } = project.data;
   <p class="module__head">
     <span class="module__model">{model}</span>
     <span class="module__origin">{projectOrigin(project)}</span>
+    <span class="module__when">{projectTimeframe(project)}</span>
   </p>
   <h3 class="module__title">
     <a href={`/work/${project.id}/`}>{title}</a>
@@ -106,7 +107,13 @@ const { title, model, summary, stats, stack, color } = project.data;
     text-transform: lowercase;
   }
 
-  .module__title {
+  .module__when {
+    color: var(--ink-soft);
+    font-family: var(--font-dot);
+    font-weight: 800;
+    font-size: var(--text-xs);
+    text-transform: lowercase;
+  }
     font-size: var(--text-lg);
     font-weight: 700;
   }

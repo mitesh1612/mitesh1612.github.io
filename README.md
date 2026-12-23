@@ -46,7 +46,7 @@ finished: 2026-11-01    # optional, sorts finished books
 
 **A platform or spine color:** add it to `src/data/platforms.ts` or `src/data/books.ts`, with its colors in `src/styles/tokens.css`.
 
-**A project:** add a Markdown file to `src/content/projects/`. Set `org: Microsoft` (or wherever you built it) for job work; leave `org` out for a side project, and it goes under "side projects" on the Work page. Set `featured: true` to show it on the home page, and `order` to sort it. The fields are defined in `src/content.config.ts`.
+**A project:** add a Markdown file to `src/content/projects/`. Set `org: Microsoft` (or wherever you built it) for job work; leave `org` out for a side project, and it goes under "side projects" on the Work page. Set `started: "YYYY-MM"`, and `ended: "YYYY-MM"` once it's done; leave `ended` out while it's ongoing. Projects are sorted newest first, and the home page shows the three latest. The fields are defined in `src/content.config.ts`.
 
 **A role:** add it to the top of `src/data/experience.ts`.
 

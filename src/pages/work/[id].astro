@@ -5,7 +5,7 @@ import Base from "@/layouts/Base.astro";
 import Unit from "@/components/Unit.astro";
 import Key from "@/components/Key.astro";
 import SevenSeg from "@/components/SevenSeg.astro";
-import { getProjects, projectOrigin } from "@/lib/content";
+import { getProjects, projectOrigin, projectTimeframe } from "@/lib/content";
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
@@ -41,6 +41,8 @@ const { Content } = await render(project);
         <dl>
           <dt class="silk">built</dt>
           <dd>{projectOrigin(project)}</dd>
+          <dt class="silk">when</dt>
+          <dd>{projectTimeframe(project)}</dd>
           <dt class="silk">stack</dt>
           <dd>{stack.join(", ")}</dd>
         </dl>

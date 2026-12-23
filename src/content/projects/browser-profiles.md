@@ -3,9 +3,10 @@ title: Browser Profiles
 model: BR–PRF
 summary: Save a browser's state once and reuse it across many sessions.
 org: Microsoft
+started: "2025-09"
+ended: "2026-02"
 stack: [Playwright, Browser state]
 color: white
-order: 4
 ---
 
 ## The problem

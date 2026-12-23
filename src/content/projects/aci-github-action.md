@@ -3,11 +3,12 @@ title: Deploy to Azure Container Instances action
 model: GH–ACI
 summary: The official GitHub Action for deploying containers to Azure Container Instances.
 org: Microsoft
+started: "2019-07"
+ended: "2020-03"
 stack: [GitHub Actions, Azure]
 links:
   - { label: Source on GitHub, href: "https://github.com/Azure/aci-deploy" }
 color: white
-order: 6
 ---
 
 ## What I built

@@ -8,11 +8,11 @@ import TapeDeck from "@/components/TapeDeck.astro";
 import GameShelf from "@/components/GameShelf.astro";
 import BookShelf from "@/components/BookShelf.astro";
 import Sequencer from "@/components/Sequencer.astro";
-import { getBooks, getFeaturedProjects, getGames } from "@/lib/content";
+import { getBooks, getGames, getLatestProjects } from "@/lib/content";
 import { getLatestPosts } from "@/lib/blog-feed";
 
 const [projects, games, books, posts] = await Promise.all([
-  getFeaturedProjects(),
+  getLatestProjects(3),
   getGames(),
   getBooks(),
   getLatestPosts(5),
@@ -30,7 +30,7 @@ const statuses = [
 <Base>
   <ProfileUnit statuses={statuses} />
 
-  <Unit id="work" model="WK–02" title="selected work">
+  <Unit id="work" model="WK–02" title="latest work">
     <div class="work">
       {leadProject && <ProjectModule project={leadProject} size="large" />}
       <div class="work__rest">

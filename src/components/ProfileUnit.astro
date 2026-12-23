@@ -32,7 +32,7 @@ const link = (label: string) => socialLinks.find((item) => item.label === label)
         I'm a hands-on engineer who takes ideas from a first prototype to production features that hold up
         at scale. Lately that means browser automation for AI agents and load testing on Azure.
       </p>
-      <p class="profile__intro profile__off boot">Off the clock, I read and play video games.</p>
+      <p class="profile__intro boot">Off the clock, I read and play video games.</p>
       <p class="profile__place boot">{site.location.toLowerCase()} <Led blink /> online</p>
     </Screen>
 
@@ -103,11 +103,8 @@ const link = (label: string) => socialLinks.find((item) => item.label === label)
     color: var(--screen-ink);
   }
 
-  .profile__off {
-    color: var(--screen-dim);
-  }
-
   .profile__place {
+    margin-top: var(--space-2);
     display: flex;
     align-items: center;
     gap: var(--space-2);

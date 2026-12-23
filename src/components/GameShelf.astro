@@ -10,9 +10,11 @@ type Props = {
   games: CollectionEntry<"games">[];
   /** Show the platform knob. Off for short shelves like the home page. */
   filterable?: boolean;
+  /** Show "now playing" stickers on the cases. */
+  stickers?: boolean;
 };
 
-const { games, filterable = false } = Astro.props;
+const { games, filterable = false, stickers = true } = Astro.props;
 
 const filter = filterable
   ? {
@@ -41,7 +43,7 @@ const completed = games.filter((game) => game.data.status === "completed").lengt
       const { title, platform, status } = game.data;
       return (
         <ShelfSlot filter={platform}>
-          <GameCase game={game} />
+          <GameCase game={game} sticker={stickers} />
           <Fragment slot="caption">
             <p class="title" title={title}>
               {title}

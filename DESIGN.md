@@ -29,13 +29,13 @@ All colors live in `src/styles/tokens.css`. Use the tokens, never raw hex values
 |---|---|
 | `Unit` | A section chassis. Takes a model number and name. |
 | `Screen` | Inset OLED panel for short text: names, status, lists. |
-| `Key` | Link or button styled as a heavy keycap. |
+| `Key` | Link or button styled as a heavy keycap. Hover half-presses it, a click presses it fully. With `led`, the key gets an LED socket; when it has `aria-current="page"` it stays latched down and the LED lights. |
 | `Knob` | Rotary selector built on native radio inputs. |
 | `SevenSeg` | Numbers on a seven-segment display. |
 | `Led` | Status light. |
 | `Shelf` + `ShelfSlot` | Objects standing on full-width ledges, with an optional filter knob. Used by the game case and the bookshelf. |
 | `GameCase` | The front of a retail case at its real size per platform: plastic rim, the platform's header band (white PS5, black Xbox Series X, red Nintendo Switch), then the box art. The disc or cartridge slides out on hover. |
-| `TapeDeck` | Latest posts as a cassette (SVG at real compact-cassette size) and a track list. The reels turn on hover. |
+| `TapeDeck` | The three latest posts as a cassette (SVG at real compact-cassette size) and a track list. The reels turn on hover. The full list with descriptions is on `/writing/`. |
 | `BookSpine` | A book spine-out; thickness from page count and title length. |
 
 ## Rules

@@ -48,15 +48,22 @@ function toPost(item: RssItem): BlogPost | undefined {
   };
 }
 
-/** Latest blog posts, newest first. Fetched once per build. */
+/** Latest blog posts, newest first. The feed is fetched once per build and shared by every page. */
+let feed: Promise<BlogPost[]> | undefined;
+
 export async function getLatestPosts(limit = 5): Promise<BlogPost[]> {
+  feed ??= loadFeed();
+  return (await feed).slice(0, limit);
+}
+
+async function loadFeed(): Promise<BlogPost[]> {
   try {
     const response = await fetch(site.blogFeedUrl, { signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error(`Feed returned ${response.status}`);
 
     const xml = await response.text();
-    const feed = new XMLParser().parse(xml);
-    const rawItems: RssItem | RssItem[] = feed?.rss?.channel?.item ?? [];
+    const parsed = new XMLParser().parse(xml);
+    const rawItems: RssItem | RssItem[] = parsed?.rss?.channel?.item ?? [];
     const items = Array.isArray(rawItems) ? rawItems : [rawItems];
 
     const posts = items
@@ -65,9 +72,9 @@ export async function getLatestPosts(limit = 5): Promise<BlogPost[]> {
       .sort((a, b) => b.date.getTime() - a.date.getTime());
 
     if (posts.length === 0) throw new Error("Feed had no readable posts");
-    return posts.slice(0, limit);
+    return posts;
   } catch (error) {
     console.warn(`[blog-feed] Using fallback posts: ${(error as Error).message}`);
-    return fallbackPosts.slice(0, limit);
+    return fallbackPosts;
   }
 }

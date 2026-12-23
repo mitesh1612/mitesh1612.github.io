@@ -11,9 +11,11 @@ import { coverUrl } from "@/lib/covers";
 
 type Props = {
   game: CollectionEntry<"games">;
+  /** Show the "now playing" sticker on games being played. Off where a heading already says so. */
+  sticker?: boolean;
 };
 
-const { game } = Astro.props;
+const { game, sticker = true } = Astro.props;
 const { title, platform, status, cover, coverColor } = game.data;
 const spec = platforms[platform].case;
 const art = await coverUrl(cover);
@@ -39,7 +41,7 @@ const style = {
         {art ? <img src={art} alt="" loading="lazy" decoding="async" /> : <span class="case__printed">{title}</span>}
       </div>
     </div>
-    {status === "playing" && <span class="case__sticker">now playing</span>}
+    {sticker && status === "playing" && <span class="case__sticker">now playing</span>}
   </div>
 </div>
 

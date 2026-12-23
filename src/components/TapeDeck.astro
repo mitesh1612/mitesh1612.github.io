@@ -4,7 +4,6 @@
  * Reels turn while you hover the deck or focus a track.
  */
 import type { BlogPost } from "@/lib/blog-feed";
-import { site } from "@/data/site";
 import Screen from "./Screen.astro";
 import Key from "./Key.astro";
 
@@ -90,7 +89,7 @@ const trackNumber = (index: number) => `${index < 3 ? "a" : "b"}${(index % 3) + 
 
     <div class="deck__keys">
       {latest && <Key href={latest.url} color="orange" glyph="▶">play latest</Key>}
-      <Key href={`${site.blogUrl}posts/`} color="white" glyph="≡">all posts</Key>
+      <Key href="/writing/" color="white" glyph="≡">more posts</Key>
     </div>
   </div>
 </div>

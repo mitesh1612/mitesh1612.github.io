@@ -12,7 +12,7 @@ npm run dev      # http://localhost:4321
 npm run build    # type-checks, then builds to dist/
 ```
 
-Pushing to `master` deploys to GitHub Pages (`.github/workflows/deploy.yml`). The site also rebuilds every day so new blog posts show up on the home page. In the repo settings, Pages must use **GitHub Actions** as its source.
+Pushing to `master` deploys to GitHub Pages (`.github/workflows/deploy.yml`). The site also rebuilds every day, so new blog posts show up on the home page and on `/writing/`. Posts come from the blog's RSS feed at build time; each one links to the full post on the blog. In the repo settings, Pages must use **GitHub Actions** as its source.
 
 ## Add things
 

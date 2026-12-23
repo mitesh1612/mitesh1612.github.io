@@ -15,10 +15,27 @@ const [projects, games, books, posts] = await Promise.all([
   getLatestProjects(3),
   getGames(),
   getBooks(),
-  getLatestPosts(5),
+  getLatestPosts(3),
 ]);
 const [leadProject, ...otherProjects] = projects;
 const nowPlaying = games.find((game) => game.data.status === "playing");
+
+/**
+ * Off the clock shows only what's current; the full collections live on
+ * /games and /books. With nothing current, it falls back to the latest few.
+ */
+const playing = games.filter((game) => game.data.status === "playing");
+const reading = books.filter((book) => book.data.status === "reading");
+const offTheClock = {
+  games:
+    playing.length > 0
+      ? { title: "now playing", items: playing }
+      : { title: "last played", items: games.filter((game) => game.data.status !== "backlog").slice(0, 2) },
+  books:
+    reading.length > 0
+      ? { title: "now reading", items: reading }
+      : { title: "last read", items: books.filter((book) => book.data.status === "finished").slice(0, 3) },
+};
 
 const statuses = [
   leadProject && { label: "building", value: leadProject.data.title, href: `/work/${leadProject.id}/` },
@@ -44,21 +61,22 @@ const statuses = [
     <TapeDeck posts={posts} />
   </Unit>
 
-  <Unit id="games" model="GC–04" title="game case">
-    <GameShelf games={games.slice(0, 6)} />
-    <div class="shelf-more">
-      <Key href="/games/" color="blue">open the case</Key>
+  <Unit id="off-the-clock" model="OC–04" title="off the clock">
+    <div class="off">
+      <section class="off__slot off__slot--games" aria-labelledby="off-games">
+        <h3 id="off-games" class="silk off__title">{offTheClock.games.title}</h3>
+        <GameShelf games={offTheClock.games.items} stickers={false} />
+        <Key href="/games/" color="blue" glyph="→">open the game case</Key>
+      </section>
+      <section class="off__slot" aria-labelledby="off-books">
+        <h3 id="off-books" class="silk off__title">{offTheClock.books.title}</h3>
+        <BookShelf books={offTheClock.books.items} />
+        <Key href="/books/" color="yellow" glyph="→">browse the bookshelf</Key>
+      </section>
     </div>
   </Unit>
 
-  <Unit id="books" model="BK–05" title="bookshelf">
-    <BookShelf books={books.slice(0, 16)} />
-    <div class="shelf-more">
-      <Key href="/books/" color="yellow">browse the shelf</Key>
-    </div>
-  </Unit>
-
-  <Unit id="experience" model="SQ–06" title="experience">
+  <Unit id="experience" model="SQ–05" title="experience">
     <Sequencer />
   </Unit>
 </Base>
@@ -82,13 +100,43 @@ const statuses = [
     justify-self: stretch;
   }
 
-  .shelf-more {
-    margin-top: var(--space-6);
+  /* Two slots side by side, split by a groove like two bays on one panel. */
+  .off {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-6) var(--space-7);
+  }
+
+  .off__slot {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-5);
+  }
+
+  .off__slot > :global(.shelf) {
+    justify-self: stretch;
+  }
+
+  .off__slot--games {
+    padding-right: var(--space-7);
+    border-right: 1px solid var(--chassis-groove);
+  }
+
+  .off__title {
+    font-size: var(--text-sm);
   }
 
   @media (max-width: 52rem) {
-    .work {
+    .work,
+    .off {
       grid-template-columns: 1fr;
+    }
+
+    .off__slot--games {
+      padding: 0 0 var(--space-6);
+      border-right: 0;
+      border-bottom: 1px solid var(--chassis-groove);
     }
   }
 </style>

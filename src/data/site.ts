@@ -5,7 +5,8 @@ export const site = {
     "Senior software engineer at Microsoft. I build cloud infrastructure for testing software and running browsers for AI agents.",
   role: "Senior Software Engineer, Microsoft",
   location: "Vadodara, India",
-  blogUrl: "/blog/",
+  /** The blog is a separate repo served at /blog/, so link to it in full; a relative link would 404 locally. */
+  blogUrl: "https://mitesh1612.github.io/blog/",
   blogFeedUrl: "https://mitesh1612.github.io/blog/rss.xml",
 } as const;
 
@@ -21,6 +22,7 @@ export const socialLinks: SocialLink[] = [
 /** Main navigation, shown as keys at the top of every page. */
 export const navItems = [
   { label: "work", href: "/work/", color: "orange" },
-  { label: "writing", href: "/blog/", color: "white" },
+  { label: "writing", href: site.blogUrl, color: "white" },
   { label: "games", href: "/games/", color: "blue" },
+  { label: "books", href: "/books/", color: "yellow" },
 ] as const;

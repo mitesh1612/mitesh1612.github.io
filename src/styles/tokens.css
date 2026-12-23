@@ -46,15 +46,47 @@
   --screen-dim: #8b9088;
   --screen-off: #262825;
 
-  /* Platform bands for game cases */
-  --platform-ps5: #0b3fa8;
-  --platform-xbox: #107c10;
-  --platform-switch: #e60012;
-  --platform-pc: #2b2d31;
+  /* Game cases: shell is the plastic, band is the printed strip on the insert.
+     Band text is white, so bands stay dark enough for 4.5:1. */
+  --case-ps5-shell: #2253c4;
+  --case-ps5-band: #1446b8;
+  --case-xbox-shell: #18891d;
+  --case-xbox-band: #111111;
+  --case-switch-shell: #d8101c;
+  --case-switch-band: #c4000f;
+  --case-pc-shell: #161616;
+  --case-pc-band: #2b2d31;
+  /* Size of one millimetre of a real case on screen. */
+  --case-mm: clamp(0.95px, 0.78px + 0.05vw, 1.2px);
+
+  /* Book cloth for spines, each paired with an ink that passes 4.5:1 on it. */
+  --cloth-orange: #e8542a;
+  --cloth-blue: #23449c;
+  --cloth-yellow: #eec12c;
+  --cloth-cream: #e9e4d6;
+  --cloth-black: #1d1d1d;
+  --cloth-green: #2f6b4f;
+  --cloth-red: #a3292b;
+  --cloth-grey: #8d8f8a;
+  --cloth-ink-dark: #151515;
+  --cloth-ink-light: #f3f2ee;
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --press-duration: 70ms;
+
+  /* Disc: the rainbow sheen of a pressed disc's data side */
+  --disc-sheen: conic-gradient(
+    from 30deg,
+    #d9dde2,
+    #f4f1ea,
+    #b8c4d4,
+    #e8e0f0,
+    #cfd8c8,
+    #f2eee4,
+    #c2cad6,
+    #d9dde2
+  );
 
   /* Accent (overridden by the accent knob). As a text color, use it only on
      --screen-bg; on the chassis it is too low-contrast. Use --ink there. */

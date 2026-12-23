@@ -1,0 +1,65 @@
+---
+/** BK–05 shelf: books spine-out, ending in a bookend, with an optional status knob. */
+import type { CollectionEntry } from "astro:content";
+import { bookStatuses, bookStatusLabels } from "@/data/books";
+import BookSpine from "./BookSpine.astro";
+import Shelf from "./Shelf.astro";
+import ShelfSlot from "./ShelfSlot.astro";
+
+type Props = {
+  books: CollectionEntry<"books">[];
+  /** Show the status knob. Off for short shelves like the home page. */
+  filterable?: boolean;
+};
+
+const { books, filterable = false } = Astro.props;
+
+const filter = filterable
+  ? {
+      name: "book-status",
+      label: "status",
+      options: [
+        { value: "all", label: "all" },
+        ...bookStatuses.map((status) => ({ value: status, label: bookStatusLabels[status] })),
+      ],
+    }
+  : undefined;
+
+const reading = books.filter((book) => book.data.status === "reading").length;
+const finished = books.filter((book) => book.data.status === "finished").length;
+---
+
+<Shelf
+  noun={{ one: "book", many: "books" }}
+  total={books.length}
+  filter={filter}
+  summary={`${reading} reading · ${finished} finished`}
+  gap="2px"
+>
+  {
+    books.map((book) => (
+      <ShelfSlot filter={book.data.status}>
+        <BookSpine book={book} />
+      </ShelfSlot>
+    ))
+  }
+  <ShelfSlot decorative>
+    <span class="bookend"></span>
+  </ShelfSlot>
+</Shelf>
+
+<style>
+  /* Folded sheet metal, seen from the front: an upright plate with a punched hole. */
+  .bookend {
+    display: block;
+    width: 1.5rem;
+    height: 9rem;
+    margin-left: var(--space-2);
+    border-radius: 4px 4px 0 0;
+    background:
+      radial-gradient(circle at 50% 30%, var(--chassis) 0 5px, transparent 5.5px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.25), transparent 40%, rgb(0 0 0 / 0.2)),
+      var(--key-orange);
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.25);
+  }
+</style>

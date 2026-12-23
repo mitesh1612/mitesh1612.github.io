@@ -16,20 +16,35 @@ Pushing to `master` deploys to GitHub Pages (`.github/workflows/deploy.yml`). Th
 
 ## Add things
 
-**A game:** add a Markdown file to `src/content/games/`.
+**A game:** add a Markdown file to `src/content/games/`. It gets a case on the shelf shaped like the real one for its platform, and its disc (or Switch cartridge) slides out on hover with the cover printed on it.
 
 ```md
 ---
 title: Hades II
 platform: switch        # ps5, xbox, switch or pc (see src/data/platforms.ts)
 status: playing         # playing, completed, paused or backlog
-coverColor: "#2a1640"   # background of the printed cover
+cover: ./hades-ii.jpg   # box art next to this file (JPG/PNG), or an https URL
+coverColor: "#2a1640"   # used when there is no cover
 lastPlayed: 2026-12-01
-# cover: ./hades-ii.jpg  # optional box art next to this file
 ---
 
-One or two lines about why it stuck with you.
+Optional: a line about why it stuck with you. Shows under "liner notes" on /games.
 ```
+
+**A book:** add a Markdown file to `src/content/books/`.
+
+```md
+---
+title: Designing Data-Intensive Applications
+author: Martin Kleppmann
+status: reading         # reading, finished or next
+pages: 616              # optional, sets the spine thickness
+cloth: green            # optional spine color (see src/data/books.ts)
+finished: 2026-11-01    # optional, sorts finished books
+---
+```
+
+**A platform or spine color:** add it to `src/data/platforms.ts` or `src/data/books.ts`, with its colors in `src/styles/tokens.css`.
 
 **A project:** add a Markdown file to `src/content/projects/`. Set `featured: true` to show it on the home page, and `order` to sort it. The fields are defined in `src/content.config.ts`.
 
@@ -42,8 +57,8 @@ One or two lines about why it stuck with you.
 ```
 src/
   components/   Unit, Screen, Key, Knob, SevenSeg, Led, and the section components
-  content/      projects/ and games/ (Markdown)
-  data/         site info, nav, experience, platforms
+  content/      projects/, games/ and books/ (Markdown)
+  data/         site info, nav, experience, platforms, book cloths
   layouts/      Base.astro
   lib/          content helpers and the blog feed reader
   pages/        routes

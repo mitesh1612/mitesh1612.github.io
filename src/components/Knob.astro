@@ -48,11 +48,20 @@ const selectedIndex = Math.max(0, options.findIndex((option) => option.value ===
   class RotaryKnob extends HTMLElement {
     connectedCallback() {
       this.addEventListener("change", this.onChange);
+      this.querySelector(".knob__dial")?.addEventListener("click", this.onDialClick);
     }
 
     disconnectedCallback() {
       this.removeEventListener("change", this.onChange);
+      this.querySelector(".knob__dial")?.removeEventListener("click", this.onDialClick);
     }
+
+    /** Clicking the dial turns it one step, wrapping back to the start. Keyboard users use the arrow keys. */
+    private onDialClick = () => {
+      const radios = [...this.querySelectorAll<HTMLInputElement>("input[type=radio]")];
+      const current = radios.findIndex((radio) => radio.checked);
+      radios[(current + 1) % radios.length]?.click();
+    };
 
     private onChange = (event: Event) => {
       const input = event.target as HTMLInputElement;
@@ -162,7 +171,11 @@ const selectedIndex = Math.max(0, options.findIndex((option) => option.value ===
       0 8px 14px -4px rgb(0 0 0 / 0.45);
     rotate: calc(var(--sweep) / -2 + var(--selected) * var(--step));
     transition: rotate 220ms var(--ease-out);
-    pointer-events: none;
+    cursor: pointer;
+  }
+
+  .knob__dial:active {
+    scale: 0.97;
   }
 
   /* Knurled edge */

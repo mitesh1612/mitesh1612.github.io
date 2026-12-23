@@ -4,7 +4,7 @@ The site is a small product line. Each section is a "unit": an aluminum chassis 
 
 ## Finishes
 
-Two finishes, picked by the slide switch (defaults to the system setting):
+Two finishes, picked by the slide switch (labelled light / dark; defaults to the system setting):
 
 - **Aluminum** (light): warm gray chassis, black ink.
 - **Black edition** (dark): graphite chassis, off-white ink.
@@ -33,6 +33,9 @@ All colors live in `src/styles/tokens.css`. Use the tokens, never raw hex values
 | `Knob` | Rotary selector built on native radio inputs. |
 | `SevenSeg` | Numbers on a seven-segment display. |
 | `Led` | Status light. |
+| `Shelf` + `ShelfSlot` | Objects standing on full-width ledges, with an optional filter knob. Used by the game case and the bookshelf. |
+| `GameCase` | A retail case at its real proportions per platform; the disc or cartridge slides out on hover. |
+| `BookSpine` | A book spine-out; thickness from page count and title length. |
 
 ## Rules
 

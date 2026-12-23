@@ -1,0 +1,116 @@
+---
+/**
+ * A shelf of objects standing on ledges, with an optional knob that filters
+ * them. Fill it with ShelfSlot items; each slot's `filter` value is matched
+ * against the knob. Without JavaScript every item stays visible.
+ */
+import Knob from "./Knob.astro";
+import Screen from "./Screen.astro";
+import { shelfCountMessage, type ShelfNoun } from "@/lib/shelf-message";
+
+type Props = {
+  /** What the count screen calls the items. */
+  noun: ShelfNoun;
+  total: number;
+  /** Shows a knob. The first option should be "all". */
+  filter?: { name: string; label: string; options: { value: string; label: string }[] };
+  /** Second line on the count screen. */
+  summary?: string;
+  /** Space between items. */
+  gap?: string;
+  /** Height of the caption under each ledge. Zero for objects that carry their own label. */
+  captionHeight?: string;
+};
+
+const { noun, total, filter, summary, gap = "var(--space-5)", captionHeight = "0px" } = Astro.props;
+---
+
+<filter-shelf class="shelf" data-one={noun.one} data-many={noun.many}>
+  {
+    filter && (
+      <div class="shelf__controls js-only">
+        <Knob name={filter.name} label={filter.label} options={filter.options} />
+        <Screen label="count" class="shelf__count">
+          <p role="status" data-shelf-status>
+            {shelfCountMessage(total, noun)}
+          </p>
+          {summary && <p class="shelf__dim">{summary}</p>}
+        </Screen>
+      </div>
+    )
+  }
+
+  <ul class="shelf__items" role="list" style={{ "--shelf-gap": gap, "--caption-height": captionHeight }}>
+    <slot />
+  </ul>
+</filter-shelf>
+
+<script>
+  import { shelfCountMessage } from "@/lib/shelf-message";
+
+  class FilterShelf extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener("knob-change", this.onKnobChange);
+    }
+
+    disconnectedCallback() {
+      this.removeEventListener("knob-change", this.onKnobChange);
+    }
+
+    private onKnobChange = (event: Event) => {
+      const { value, label } = (event as CustomEvent<{ value: string; label: string }>).detail;
+      let visible = 0;
+
+      for (const item of this.querySelectorAll<HTMLElement>("li[data-filter]")) {
+        item.hidden = value !== "all" && item.dataset.filter !== value;
+        if (!item.hidden) visible++;
+      }
+
+      const noun = { one: this.dataset.one ?? "item", many: this.dataset.many ?? "items" };
+      const status = this.querySelector("[data-shelf-status]");
+      if (status) status.textContent = shelfCountMessage(visible, noun, value === "all" ? undefined : label);
+    };
+  }
+
+  customElements.define("filter-shelf", FilterShelf);
+</script>
+
+<style>
+  .shelf {
+    --ledge: 12px;
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .shelf__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .shelf__count {
+    min-width: 14rem;
+    font-size: var(--text-lg);
+  }
+
+  .shelf__dim {
+    color: var(--screen-dim);
+    font-size: var(--text-sm);
+  }
+
+  /*
+   * Items sit bottom-aligned in wrapping rows. Each slot draws a ledge wider
+   * than the shelf, and the clip trims it, so every row gets a full-width ledge.
+   */
+  .shelf__items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-5) var(--shelf-gap);
+    margin: 0;
+    padding: var(--space-6) 0 0;
+    list-style: none;
+    overflow-x: clip;
+  }
+</style>

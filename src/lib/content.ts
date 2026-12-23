@@ -1,4 +1,5 @@
 import { getCollection } from "astro:content";
+import { bookStatuses } from "@/data/books";
 
 export async function getProjects() {
   const projects = await getCollection("projects");
@@ -17,4 +18,16 @@ export async function getGames() {
     const playingFirst = Number(b.data.status === "playing") - Number(a.data.status === "playing");
     return playingFirst || playedAt(b) - playedAt(a);
   });
+}
+
+/** Grouped by status (reading, finished, next), newest finished first, then by title. */
+export async function getBooks() {
+  const books = await getCollection("books");
+  const finishedAt = (book: (typeof books)[number]) => book.data.finished?.getTime() ?? 0;
+  return books.sort(
+    (a, b) =>
+      bookStatuses.indexOf(a.data.status) - bookStatuses.indexOf(b.data.status) ||
+      finishedAt(b) - finishedAt(a) ||
+      a.data.title.localeCompare(b.data.title),
+  );
 }

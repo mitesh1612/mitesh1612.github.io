@@ -59,7 +59,12 @@ const trackNumber = (index: number) => `${index < 3 ? "a" : "b"}${(index % 3) + 
           [38, 600],
           [966, 600],
           [502, 616],
-        ].map(([cx, cy]) => <circle class="screw" cx={cx} cy={cy} r="11" />)
+        ].map(([cx, cy], index) => (
+          <g transform={`translate(${cx} ${cy}) rotate(${[12, 58, 33, 81, 45][index]})`}>
+            <circle class="screw" r="11" />
+            <path class="screw__slot" d="M-6 0H6M0 -6V6" />
+          </g>
+        ))
       }
     </svg>
     <div class="cassette__label">
@@ -133,9 +138,15 @@ const trackNumber = (index: number) => `${index < 3 ? "a" : "b"}${(index % 3) + 
   }
 
   .screw {
-    fill: #6f6e68;
+    fill: #8a8983;
     stroke: #1b1a18;
     stroke-width: 3;
+  }
+
+  .screw__slot {
+    stroke: #2a2926;
+    stroke-width: 2.5;
+    stroke-linecap: round;
   }
 
   .label {

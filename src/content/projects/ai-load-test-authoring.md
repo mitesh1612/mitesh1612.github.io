@@ -3,8 +3,8 @@ title: AI-assisted load test authoring
 model: LT–AI
 summary: Record a browser session, get a working load test, refined by AI.
 org: Microsoft
-started: "2024-08"
-ended: "2025-05"
+started: "2025-06"
+ended: "2025-06"
 stack: [Microsoft Foundry, LLM evaluation, Load testing]
 stats:
   - { value: "100", unit: "+", label: subscriptions }

@@ -3,6 +3,8 @@
  * A section of the site, built like a device chassis: model number,
  * name, four screws. Renders a <section> with an accessible heading.
  */
+import Screw from "./Screw.astro";
+
 type Props = {
   id?: string;
   /** Model number printed in the corner, e.g. "WK–02". */
@@ -19,9 +21,18 @@ type Props = {
 const { id, model, title, hideTitle = false, level = 2, class: className } = Astro.props;
 const Heading = `h${level}` as "h1" | "h2";
 const headingId = `${id ?? model.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-title`;
+
+/** One screw per corner, each turned a little differently. */
+const screws = [
+  { corner: "tl", angle: 12 },
+  { corner: "tr", angle: 58 },
+  { corner: "bl", angle: 33 },
+  { corner: "br", angle: 81 },
+];
 ---
 
 <section id={id} class:list={["unit", className]} aria-labelledby={headingId}>
+  {screws.map(({ corner, angle }) => <Screw angle={angle} class={`unit__screw unit__screw--${corner}`} />)}
   <header class="unit__plate">
     <span class="unit__model">{model}</span>
     <Heading id={headingId} class:list={["unit__title", { "visually-hidden": hideTitle }]}>
@@ -45,20 +56,16 @@ const headingId = `${id ?? model.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-titl
     box-shadow: var(--shadow-unit);
   }
 
-  /* Four corner screws drawn in one layer. */
-  .unit::before {
-    --screw-at: 14px;
-    content: "";
+  /* Screw is its own component, so these rules need :global to reach it. */
+  .unit :global(.unit__screw) {
+    --inset: 9px;
     position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    background:
-      radial-gradient(circle at var(--screw-at) var(--screw-at), var(--screw) 2.5px, var(--chassis-lo) 3.5px, transparent 4.5px),
-      radial-gradient(circle at calc(100% - var(--screw-at)) var(--screw-at), var(--screw) 2.5px, var(--chassis-lo) 3.5px, transparent 4.5px),
-      radial-gradient(circle at var(--screw-at) calc(100% - var(--screw-at)), var(--screw) 2.5px, var(--chassis-lo) 3.5px, transparent 4.5px),
-      radial-gradient(circle at calc(100% - var(--screw-at)) calc(100% - var(--screw-at)), var(--screw) 2.5px, var(--chassis-lo) 3.5px, transparent 4.5px);
   }
+
+  .unit :global(.unit__screw--tl) { top: var(--inset); left: var(--inset); }
+  .unit :global(.unit__screw--tr) { top: var(--inset); right: var(--inset); }
+  .unit :global(.unit__screw--bl) { bottom: var(--inset); left: var(--inset); }
+  .unit :global(.unit__screw--br) { bottom: var(--inset); right: var(--inset); }
 
   .unit__plate {
     display: flex;
